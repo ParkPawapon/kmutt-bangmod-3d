@@ -1,37 +1,40 @@
-# ข้อมูลที่ใช้ขึ้นโมเดลบางมด
+# Building data
 
-เริ่มจาก [kmutt-bangmod.csv](kmutt-bangmod.csv) เพื่อหารหัสตึก แล้วใช้ `featureId` ค้นหารูปทรงใน [kmutt-bangmod.geojson](kmutt-bangmod.geojson) ตรงช่อง `features[].id` รหัสเดียวกันอยู่ใน `extras.featureId` ของโหนด GLB, Custom Properties ของวัตถุใน Blender และ [ทะเบียนภาพอ้างอิง](../references/tour.json)
+Start with [the catalog](kmutt-bangmod.csv). Use `featureId` to look up the same object in GeoJSON (`features[].id`), glTF (`node.extras.featureId`), Blender (Custom Properties) and the [camera index](../references/tour.json). A campus code can identify more than one object. For example, `S4` covers four wings and `S4-11-floors` selects the tallest one.
 
-ตัวอย่างเช่น S4 มีสี่ชิ้น ถ้าแก้เฉพาะปีกสูง 11 ชั้น ให้หา `S4-11-floors` การค้นด้วย `code = S4` จะเจอทั้งกลุ่ม
-
-| ไฟล์ | ใช้ทำอะไร |
+| File | Contents |
 | --- | --- |
-| [kmutt-bangmod.geojson](kmutt-bangmod.geojson) | ฐานอาคาร ขอบเขต พื้นที่สีเขียว น้ำและสนาม พร้อมแหล่งข้อมูลรายชิ้น แก้รูปทรงกับข้อมูลความสูงที่นี่ |
-| [site-context.geojson](site-context.geojson) | แนวถนน ทางเดิน และต้นไม้ที่มีข้อมูล ใช้สร้างพื้นที่รอบอาคาร |
-| [walking-network.json](walking-network.json) | ตำแหน่งจุดและแนวทางเดินจาก OpenStreetMap ใช้เว้นช่องให้บันได เสา และป้าย รวมถึงกำหนดแนวด้านหน้าของ N7 กับ S3 |
-| [kmutt-bangmod.csv](kmutt-bangmod.csv) | ตารางสรุปเปิดในโปรแกรมตารางคำนวณได้ เข้ารหัส UTF-8 พร้อม BOM |
-| [buildings.json](buildings.json) | ข้อมูลรายอาคารพร้อมแหล่งอ้างอิงแบบซ้อนชั้น เก็บรหัสฟีเจอร์ต้นทางและรุ่นข้อมูลเมื่อมี |
-| [tour.json](../references/tour.json) | เลขกล้องกับลิงก์กลับไปยัง Virtual Tour ของมหาวิทยาลัย แยกตาม `featureId` |
+| [kmutt-bangmod.geojson](kmutt-bangmod.geojson) | Source footprints, campus boundary, planting areas, ponds, field and track. Edit geometry and height evidence here. |
+| [site-context.geojson](site-context.geojson) | Road and path centerlines and the mapped tree used for the grounds. |
+| [walking-network.json](walking-network.json) | OpenStreetMap nodes and ways used to keep signs, columns and steps clear of paths, and to orient entrances at N7 and S3. |
+| [kmutt-bangmod.csv](kmutt-bangmod.csv) | Spreadsheet catalog, encoded as UTF-8 with a byte order mark. |
+| [buildings.json](buildings.json) | Building records with upstream IDs, nested sources and versions where available. |
+| [tour.json](../references/tour.json) | Exterior viewpoints from the KMUTT Bangmod Virtual Tour, indexed by building. |
 
-CSV และ buildings.json สร้างจาก GeoJSON ถ้าแก้ไฟล์สองตัวนี้โดยตรง การสร้างโมเดลครั้งถัดไปจะเขียนทับ
+The generator replaces the CSV and buildings.json on each build. The original Thai names remain in `nameTh` alongside English names in `nameEn`.
 
-## พิกัดและหน่วย
+## Coordinates
 
-GeoJSON เก็บพิกัด WGS84 เป็น **ลองจิจูด แล้วตามด้วยละติจูด** จุดกำเนิดคือ `[100.49385, 13.65145]` แปลงเป็น UTM 47N (EPSG:32647) แล้วหักค่าพิกัดของจุดกำเนิดออก หน่วยเป็นเมตร ใน GLB แกน +X ไปตะวันออก +Y ขึ้น และ −Z ไปทางเหนือกริด ใน Blender หลังนำเข้า +X ไปตะวันออก +Y ไปทางเหนือกริด และ +Z ขึ้น ระดับพื้นเป็นศูนย์สมมติ
+GeoJSON uses WGS84 **longitude, latitude**. The generator projects coordinates to UTM zone 47N (EPSG:32647), then subtracts the projected origin at `[100.49385, 13.65145]`. Units are metres, with a local ground plane at zero.
 
-## อ่านความสูงอย่างไร
+| Frame | East | Grid north | Up |
+| --- | --- | --- | --- |
+| GLB | +X | −Z | +Y |
+| Blender | +X | +Y | +Z |
 
-`heightM` คือความสูงที่ใช้ขึ้นรูป หน่วยเมตร `footprintAreaM2` เป็นพื้นที่ของฐานอาคารในแนวราบ หน่วยตารางเมตร ส่วน `footprintBasis`, `footprintSources` และ `footprintNote` บอกที่มาของเส้นรอบอาคารและส่วนที่ปรับจากต้นทาง
+## Reading the height fields
 
-| ค่าใน heightBasis | จำนวนชิ้น | ความหมาย |
+`heightM` is the modeled height in metres. `footprintAreaM2` is the horizontal area of the footprint in square metres. For the outline and any adjustments to it, check `footprintBasis`, `footprintSources` and `footprintNote`.
+
+| heightBasis | Objects | Evidence |
 | --- | ---: | --- |
-| published-levels | 7 | ใช้จำนวนชั้นที่เผยแพร่ |
-| mapped-levels | 6 | ใช้จำนวนชั้นที่ระบุในข้อมูลแผนที่ |
-| at-least-levels | 11 | พบหลักฐานว่าใช้งานถึงชั้นนี้ อาคารจริงอาจสูงกว่า |
-| assumed | 15 | สมมติความสูงไว้ก่อน ยังขาดข้อมูลจำนวนชั้น |
+| published-levels | 7 | Published floor count |
+| mapped-levels | 6 | Floor count from map data |
+| at-least-levels | 11 | A source identifies a room or activity on this floor. Higher floors may exist. |
+| assumed | 15 | No documented floor count in this snapshot |
 
-เมื่อมีจำนวนชั้น ใช้ `floorCount × floorHeightM` ดูหลักฐานที่ `heightSource` เช่น LX ใช้ 15 ชั้น × 3.6 เมตร ได้ 54 เมตรในโมเดล ส่วนตัวเลข 70.75 เมตรใน [งานศึกษาหลังคา LX](https://directivepublications.org/journal-of-environmental-and-sciences/analysis-of-solar-power-generation-system-for-green-building-prototype-in-king-mongkuts-university-of-technology-thonburi) รวมชั้นใต้ดินกับดาดฟ้า จึงต้องระบุระดับอ้างอิงให้ตรงกันก่อนนำมาเทียบ
+Where a floor count is available, the estimate is `floorCount × floorHeightM`. The evidence is in `heightSource`. For Learning Exchange, the model uses 15 floors at 3.6 m each, giving 54 m. The [rooftop solar study](https://directivepublications.org/journal-of-environmental-and-sciences/analysis-of-solar-power-generation-system-for-green-building-prototype-in-king-mongkuts-university-of-technology-thonburi) reports 70.75 m including the basement and rooftop. The two figures use different reference levels.
 
-## ที่มา
+## Provenance
 
-ข้อมูลภูมิศาสตร์ [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) และ [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) รุ่น 2026-10-21.0 รวมฐานจาก [Microsoft](https://github.com/microsoft/GlobalMLBuildingFootprints) และ [Google Open Buildings](https://sites.research.google/gr/open-buildings/) นำมาคัดเลือก ตัดขอบ และจัดกลุ่ม แล้วตรวจรหัสกับ [ผัง มจธ.](https://bgm.kmutt.ac.th/MapNavi/MAPNAVI.html) ฐานข้อมูลอยู่ภายใต้ [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) ดูรายละเอียดใน [NOTICE.txt](../NOTICE.txt)
+The geographic database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It draws on [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) release 2026-10-21.0, including [Microsoft](https://github.com/microsoft/GlobalMLBuildingFootprints) and [Google Open Buildings](https://sites.research.google/gr/open-buildings/). Footprints were selected, clipped and grouped, then checked against the [campus plan](https://bgm.kmutt.ac.th/MapNavi/MAPNAVI.html). See [NOTICE.txt](../NOTICE.txt) for the full credits.

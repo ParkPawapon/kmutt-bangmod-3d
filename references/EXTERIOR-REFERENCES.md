@@ -1,126 +1,123 @@
-# บันทึกการเทียบภาพอาคาร
+# Exterior field notes
 
-ผมแยกสิ่งที่เห็นในภาพออกจากระยะที่ต้องประมาณไว้ตามรหัสอาคาร ดูภาพถ่ายที่แนบมาได้จาก [ทะเบียนภาพ](README.md) และดูมุมกล้องที่ใช้เทียบแต่ละอาคารได้ใน [tour.json](tour.json)
+I compared the campus plan with published photographs and panoramas. A visible window pattern can help reconstruct a facade, but a single photograph rarely tells us how deep the windows are. Where trees or neighboring walls hide a section, the model repeats details from the visible side.
 
-## ภาพและมุมที่ตรวจ
+[Photo credits](README.md) · [Camera index](tour.json)
 
-| อาคาร / พื้นที่ | สิ่งที่เห็นและใช้ตรวจโมเดล | แหล่งภาพ |
+## Reading the photographs
+
+| Place | What the images show | Sources |
 | --- | --- | --- |
-| LX (N16) | มุมระดับลานด้านหน้าเห็นเสาสีส้มขนาดใหญ่ ชั้นล่างกระจกโทนเขียว แถบชั้นสีขาวโค้ง และบันไดขึ้นจากลาน มุมไกลจากลานและจากอาคารข้างเคียงช่วยเทียบสัดส่วนช่วงบน | [ภาพทางการ N16](https://bgm.kmutt.ac.th/MapNavi/N16.html) · [ภาพด้านเสาและชายคา](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod_6.jpg) · [มุมจากลาน](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod_4.jpg) · [มุมสูงของวิทยาเขต](https://commons.wikimedia.org/wiki/File:KMUTT_View.jpg) |
-| FIBO (N9) | ภาพหน้าตรงและมุมเฉียงเห็นผิวกระจกโค้งโทนฟ้าเขียว ผนังทึบสีอ่อน ป้ายบนขอบอาคาร และเสาสีส้มด้านฐาน มุม Virtual Tour ช่วยตรวจทางรถและแนวปลูกต้นไม้หน้าตึก | [ภาพทางการ N9](https://bgm.kmutt.ac.th/MapNavi/N9.html) · [FIBO แนวตั้ง](https://commons.wikimedia.org/wiki/File:Fibo_-.jpg) · [FIBO มุมเฉียง](https://commons.wikimedia.org/wiki/File:Fibo_--.jpg) · [หน้าข้อมูลอาคาร](https://fibo.kmutt.ac.th/about/new-building/) |
-| วิศววัฒนะ (S4) | ภาพทิศเหนือและทางเข้าช่วยแยกปีกอาคาร แถบชั้นสีขาว แถบสีแดงบริเวณฐาน และทางเดินเชื่อม ภาพพาโนรามาเห็นอาคารข้างเคียงสำหรับเทียบด้านของอาคาร | [ภาพทางการ S4](https://bgm.kmutt.ac.th/MapNavi/S4.html) · [ภาพทิศเหนือ](https://commons.wikimedia.org/wiki/File:KMUTT_Witsawawatthana_Building_20220927.jpg) · [ทางเข้า](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod_3.jpg) · [พาโนรามาบริเวณ S4](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod_2.jpg) · [ชุดภาพผลงานสถาปนิก](https://designconnext.com/architect/DSN0001581/portfolio/5e49762a4ea0e20019d255f3) |
-| พื้นที่กลางแจ้ง | ทางเข้า ลาน สวน ทางเดินมีหลังคา สระ และสนามกีฬาใช้ตรวจสภาพแวดล้อม ภาพสนามปี 2568 เห็นลู่วิ่งและผิวสนามสีฟ้า ส่วนวัสดุและสีสนามในโมเดลยังเป็นแบบจำลอง | [แกลเลอรีวิทยาเขต](https://www.kmutt.ac.th/en/gallery/kmutt-bangmod-campus/) · [จุดถ่ายภาพใน มจธ.](https://grad.kmutt.ac.th/news-event/news/photo-spots-tips/) · [สนามปี 2568](https://commons.wikimedia.org/wiki/File:KMUTT_Earthquake_2025.jpg) |
+| Learning Exchange, N16 | The plaza view shows the orange columns, green-tinted glazing, curved white bands and steps. Distant views help place the upper floors. | [N16](https://bgm.kmutt.ac.th/MapNavi/N16.html) · [Columns](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod_6.jpg) · [Plaza](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod_4.jpg) · [Aerial view](https://commons.wikimedia.org/wiki/File:KMUTT_View.jpg) |
+| FIBO, N9 | Front and oblique views show the curved blue-green glass, solid pale walls, parapet lettering and orange supports. The tour adds the driveway and planting. | [N9](https://bgm.kmutt.ac.th/MapNavi/N9.html) · [Front](https://commons.wikimedia.org/wiki/File:Fibo_-.jpg) · [Corner](https://commons.wikimedia.org/wiki/File:Fibo_--.jpg) · [Institute](https://fibo.kmutt.ac.th/about/new-building/) |
+| Witsawawatthana, S4 | The north and entrance views separate the engineering wings and show the red base, horizontal bands and connecting walkways. | [S4](https://bgm.kmutt.ac.th/MapNavi/S4.html) · [North](https://commons.wikimedia.org/wiki/File:KMUTT_Witsawawatthana_Building_20220927.jpg) · [Entrance](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod_3.jpg) · [Panorama](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod_2.jpg) · [Architect’s portfolio](https://designconnext.com/architect/DSN0001581/portfolio/5e49762a4ea0e20019d255f3) |
+| Grounds | Gates, canopies, ponds and planting establish the surroundings. A 2025 photograph shows the track and blue surface. The model uses approximate colors. | [Campus gallery](https://www.kmutt.ac.th/en/gallery/kmutt-bangmod-campus/) · [Viewpoints](https://grad.kmutt.ac.th/news-event/news/photo-spots-tips/) · [Athletics field](https://commons.wikimedia.org/wiki/File:KMUTT_Earthquake_2025.jpg) |
 
-ภาพบางมุมมีต้นไม้หรือตึกข้าง ๆ บังอยู่ ผมจึงใช้จังหวะเสาและช่องเปิดจากด้านที่เห็นเป็นแนวทางสำหรับด้านอื่น ส่วนที่ยังขาดภาพควรตรวจอีกครั้งก่อนปรับให้เหมือนอาคารจริง
+## Height evidence
 
-## ตัวเลขและข้อจำกัดในการใช้
-
-| รายการ | หลักฐานที่ใช้ได้ | สถานะในโมเดล |
+| Building | Evidence | Model |
 | --- | --- | --- |
-| LX | หอสมุดระบุ 15 ชั้น รายการจัดซื้อยืนยันงานตรวจไฟเตือนบนดาดฟ้าโดยไม่มีตำแหน่งหรือขนาด | ใช้จำนวนชั้นจากมหาวิทยาลัย ความสูง 54 ม. คำนวณด้วยสมมติฐาน 3.6 ม. ต่อชั้น [จำนวนชั้น LX](https://www.lib.kmutt.ac.th/lx-building/) · [รายการงานดาดฟ้า](https://www.kmutt.ac.th/procurement/wp-content/uploads/sites/7/2023/01/%E0%B9%84%E0%B8%95%E0%B8%A3%E0%B8%A1%E0%B8%B2%E0%B8%AA-1-66-1.pdf) |
-| FIBO | สถาบันเผยแพร่รายการถึงชั้น 8 | อัปเดตจากหลักฐานเดิมที่ยืนยันถึงชั้น 7 เป็นอย่างน้อย 8 ชั้น ความสูงในโมเดล 28.8 ม. ยังเป็นค่าคำนวณ [สารบบอาคาร FIBO](https://fibo.kmutt.ac.th/about/new-building/) |
-| วิศววัฒนะ | สารสนเทศมหาวิทยาลัยระบุอาคาร 3, 4, 8 และ 11 ชั้น งานวิจัยการทรุดตัวมีผังเสาและหมุดอ้างอิงระดับสำหรับการรังวัดในปี 2557 | ใช้จำนวนชั้นที่เผยแพร่ ค่าระดับหมุดในงานวิจัยเป็นข้อมูลประวัติการสำรวจและไม่ใช้คำนวณความสูงอาคาร [สารสนเทศ มจธ. หน้า PDF 77](https://www.kmutt.ac.th/wp-content/uploads/pdf/publications/information-2568-Web.pdf#page=77) · [งานวิจัยวัดระดับ](https://digital.lib.kmutt.ac.th/journal/kmuttv41n1_1.pdf) |
+| N16 | The library lists 15 floors. A procurement record mentions roof warning lights without dimensions or positions. | 15 × 3.6 m = 54 m. [Library](https://www.lib.kmutt.ac.th/lx-building/) · [Procurement record](https://www.kmutt.ac.th/procurement/wp-content/uploads/sites/7/2023/01/%E0%B9%84%E0%B8%95%E0%B8%A3%E0%B8%A1%E0%B8%B2%E0%B8%AA-1-66-1.pdf) |
+| N9 | FIBO lists rooms through floor eight. | At least eight levels, modeled at 28.8 m. [Directory](https://fibo.kmutt.ac.th/about/new-building/) |
+| S4 | The inventory lists four wings with 3, 4, 8 and 11 floors. The 2014 survey benchmarks describe historical settlement measurements. | The heights use the floor counts. [Inventory, p. 77](https://www.kmutt.ac.th/wp-content/uploads/pdf/publications/information-2568-Web.pdf#page=77) · [Survey study](https://digital.lib.kmutt.ac.th/journal/kmuttv41n1_1.pdf) |
 
-ยังไม่มีระยะวัดภายนอกและผังหลังคาที่ตรวจสอบได้ครบสำหรับอาคารเป้าหมาย ควรขอแบบ as-built และภาพที่ได้รับอนุญาตจากสำนักบริหารอาคารและสถานที่ โดยระบุความสูงถึงขอบหลังคา ระดับแต่ละชั้น ระยะระหว่างเสา ความกว้างช่องหน้าต่าง พิกัดประตู และตำแหน่งอุปกรณ์ดาดฟ้า เมื่อนำเข้าควรผูกภาพกับทิศและวันที่ถ่าย และตรวจหมุดกับจุดที่วัดแยกจากชุดสร้างโมเดล [สำนักบริหารอาคารและสถานที่ มจธ.](https://bgm.kmutt.ac.th/)
+More precise reconstruction needs roof-edge heights, floor levels, column spacing, opening widths, entrance coordinates and roof equipment positions. Compare these with independent survey points and dated, direction-labeled photographs. [KMUTT Office of Building and Ground Management](https://bgm.kmutt.ac.th/)
 
-## ตรวจรายอาคาร
+## Building index
 
-ดูรหัสเดียวกันใน [ตารางอาคาร](../data/kmutt-bangmod.csv) และ [รูปด้านห้ามุม](../previews/README.md) สำหรับ S2 และ S4 ภาพจากสารบบแสดงกลุ่มอาคาร การระบุรายละเอียดแยกปีกจึงยังต้องตรวจเทียบเพิ่มเติม
+[Catalog](../data/kmutt-bangmod.csv) · [Elevation sheets](../previews/README.md)
 
-ตรวจตำแหน่งทั้ง 39 รายการโดยซ้อนฐานจากข้อมูลเปิดกับผัง มจธ. ที่จัดแนวจากอาคารอ้างอิง ผังเผยแพร่เดือนสิงหาคม 2563 มีความคลาดเคลื่อนจากการจัดแนว จึงใช้เทียบลำดับและตำแหน่งสัมพัทธ์ของอาคาร ตรวจหมายเลขเวอร์ชันของฐานจาก OpenStreetMap แล้วตรงกับชุดข้อมูลที่ดึงรอบนี้ ฐาน N5, N6, N12 และ S8 ยังคงเป็นค่าประมาณจากผัง เพราะรูปทรงเปิดที่พบครอบคลุมบางส่วนหรือรวมอาคารข้างเคียง
+The 39 footprints were checked against an August 2020 campus plan aligned using known buildings. The alignment is approximate. N5, N6, N12 and S8 have schematic outlines. S2 and S4 use group photographs, so individual wings need further checking.
 
-| รหัส | รายละเอียดที่ใช้ทำโมเดล | ภาพต้นทาง |
+| Code | Details used in the model | References |
 | --- | --- | --- |
-| N1 | ผนังอ่อนและช่วงกระจกด้านล่าง ภาพมีต้นไม้บังหลายช่วง | [สารบบ N1](https://bgm.kmutt.ac.th/MapNavi/N1.html) |
-| N2 | แถบระเบียงซ้อนชั้น ผนังปลายทึบ และฐานเทา | [สารบบ N2](https://bgm.kmutt.ac.th/MapNavi/N2.html) |
-| N3 | แถบหน้าต่างแนวนอนกับครีบตั้งชั้นบน | [สารบบ N3](https://bgm.kmutt.ac.th/MapNavi/N3.html) |
-| N4 | ผนังสีครีม หน้าต่างแนวยาว และครีบที่ขอบชั้นบน | [สารบบ N4](https://bgm.kmutt.ac.th/MapNavi/N4.html) |
-| N5 | แนวช่องเปิดซ้อนชั้นและผนังทึบสีอ่อน ฐานจากผัง | [สารบบ N5](https://bgm.kmutt.ac.th/MapNavi/N5.html) |
-| N6 | แถบระเบียงสีอ่อนกับช่องหน้าต่างลึก ฐานจากผัง | [สารบบ N6](https://bgm.kmutt.ac.th/MapNavi/N6.html) |
-| N7 | แถบระเบียง ขอบพื้นยื่น และช่องทึบบริเวณปลายอาคาร | [สารบบ N7](https://bgm.kmutt.ac.th/MapNavi/N7.html) |
-| N8 | อาคารบริการเตี้ย ชายคาเข้มและช่องบริการขนาดกว้าง | [สารบบ N8](https://bgm.kmutt.ac.th/MapNavi/N8.html) |
-| N9 | กระจกแนวโค้งโทนเขียว ผนังด้านข้างสีอ่อน และเสาเอียงสีส้ม | [สารบบ N9](https://bgm.kmutt.ac.th/MapNavi/N9.html) · [ภาพจาก FIBO](https://fibo.kmutt.ac.th/about/new-building/) |
-| N10 | กระจกโทนเขียวด้านลานและช่องเปิดแยกตามปีกอาคาร | [สารบบ N10](https://bgm.kmutt.ac.th/MapNavi/N10.html) |
-| N11 | แนวกระจกระดับทางเข้าและหน้าต่างแถบชั้นบน | [สารบบ N11](https://bgm.kmutt.ac.th/MapNavi/N11.html) |
-| N12 | ช่องกระจกแนวตั้งสูงกับแถบสีอิฐชั้นบน ฐานจากผัง | [สารบบ N12](https://bgm.kmutt.ac.th/MapNavi/N12.html) |
-| N13 | ช่องงานบริการและผิวแถบสีอ่อนด้านบน | [สารบบ N13](https://bgm.kmutt.ac.th/MapNavi/N13.html) |
-| N14 | ช่องประตูบริการขนาดใหญ่และชายคาบาง | [สารบบ N14](https://bgm.kmutt.ac.th/MapNavi/N14.html) |
-| N15 | แนวระเบียงลึกและโถงด้านหน้า | [สารบบ N15](https://bgm.kmutt.ac.th/MapNavi/N15.html) |
-| N16 | ขอบพื้นโค้งยื่น ช่องกระจกถอยใต้ขอบพื้น และเสาสีส้มด้านลาน | [สารบบ N16](https://bgm.kmutt.ac.th/MapNavi/N16.html) · [มุมลาน](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod_6.jpg) |
-| N17 | แถบช่องเปิดสีอ่อนและผนังทึบบริเวณปลาย ภาพเห็นบางปีก | [สารบบ N17](https://bgm.kmutt.ac.th/MapNavi/N17.html) |
-| N18 | ผิวอาคารบริการและช่องเปิดในส่วนที่ภาพเห็นเหนือระดับลาน | [สารบบ N18](https://bgm.kmutt.ac.th/MapNavi/N18.html) |
-| N19 | กระจกและแนวครีบด้านหน้าบริเวณ GMI | [สารบบ N19](https://bgm.kmutt.ac.th/MapNavi/N19.html) |
-| N20 | ครีบตั้งลึกและจังหวะช่องเปิดด้านหน้าที่เห็นจากบันได | [สารบบ N20](https://bgm.kmutt.ac.th/MapNavi/N20.html) |
-| S1 | ช่องเปิดแถบกับผิวเทาด้านหน้า ข่าวเปิดอาคารปี 2568 เพิ่มภาพส่วนโถง | [สารบบ S1](https://bgm.kmutt.ac.th/MapNavi/S1.html) · [ข่าวเปิดอาคาร](https://www.kmutt.ac.th/news/kmutt-news/10/04/2025/84838/) |
-| S2 | ปีกจอดรถผิวทึบสลับช่องระบาย ส่วนสัมมนาใช้หลักฐานภาพรวมและฐานแยกรายการ | [สารบบ S2](https://bgm.kmutt.ac.th/MapNavi/S2.html) · [ภาพรวม S2–S4](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod.jpg) |
-| S3 | ผิวสีอ่อน ช่องหน้าต่างแนวยาว และระแนงทองแนวนอนเฉพาะช่วง | [สารบบ S3](https://bgm.kmutt.ac.th/MapNavi/S3.html) |
-| S4 | แยกปีก 3, 4, 8 และ 11 ชั้น แถบแดงระดับล่างและขอบชั้นอ่อนบนปีกสูง | [สารบบ S4](https://bgm.kmutt.ac.th/MapNavi/S4.html) · [ภาพด้านเหนือ](https://commons.wikimedia.org/wiki/File:KMUTT_Witsawawatthana_Building_20220927.jpg) |
-| S5 | สีผนังออกอิฐอ่อนและแถบระเบียง | [สารบบ S5](https://bgm.kmutt.ac.th/MapNavi/S5.html) |
-| S6 | แนวระเบียงและผนังปลายสีอ่อน ภาพเห็นด้านข้างบางส่วน | [สารบบ S6](https://bgm.kmutt.ac.th/MapNavi/S6.html) |
-| S7 | ชายคาสีอิฐกับแถบกระจกบริเวณด้านหน้า | [สารบบ S7](https://bgm.kmutt.ac.th/MapNavi/S7.html) |
-| S8 | ผนังอ่อนและช่องเปิดแนวนอน ฐานแยกจากขอบเขตรวม S9 ตามผัง | [สารบบ S8](https://bgm.kmutt.ac.th/MapNavi/S8.html) |
-| S9 | มวลอาคารหลายส่วนและแนวระเบียงด้านลานจอด | [สารบบ S9](https://bgm.kmutt.ac.th/MapNavi/S9.html) |
-| S10 | ผิวเทาและแถบช่องเปิด ภาพมีต้นไม้บังกลางอาคาร | [สารบบ S10](https://bgm.kmutt.ac.th/MapNavi/S10.html) |
-| S11 | แถบหน้าต่างชั้นบนและผนังด้านปลาย | [สารบบ S11](https://bgm.kmutt.ac.th/MapNavi/S11.html) |
-| S12 | หน้าต่างตามแนวด้านยาวและผนังปลายอาคารทึบ | [สารบบ S12](https://bgm.kmutt.ac.th/MapNavi/S12.html) |
-| S13 | ผนังทึบสูงทางสนามและช่องเปิดบนปีกอาคาร | [สารบบ S13](https://bgm.kmutt.ac.th/MapNavi/S13.html) |
-| S14 | ครีบตั้งระดับบนทางสนามกีฬาและขอบชั้นอ่อน | [สารบบ S14](https://bgm.kmutt.ac.th/MapNavi/S14.html) |
-| S15 | ผนังอิฐด้านข้าง ระแนงชั้นบน และกระจกช่วงกลาง | [สารบบ S15](https://bgm.kmutt.ac.th/MapNavi/S15.html) |
+| N1 | Pale walls and low glazing. Trees obscure several bays. | [KMUTT N1](https://bgm.kmutt.ac.th/MapNavi/N1.html) |
+| N2 | Stacked balcony bands, solid ends and a gray base. | [KMUTT N2](https://bgm.kmutt.ac.th/MapNavi/N2.html) |
+| N3 | Horizontal window bands and vertical fins on the upper floors. | [KMUTT N3](https://bgm.kmutt.ac.th/MapNavi/N3.html) |
+| N4 | Cream walls, long windows and fins along the upper edge. | [KMUTT N4](https://bgm.kmutt.ac.th/MapNavi/N4.html) |
+| N5 | Stacked openings and pale solid walls. Footprint estimated from the plan. | [KMUTT N5](https://bgm.kmutt.ac.th/MapNavi/N5.html) |
+| N6 | Pale balcony bands and recessed windows. Footprint estimated from the plan. | [KMUTT N6](https://bgm.kmutt.ac.th/MapNavi/N6.html) |
+| N7 | Balconies, projecting slab edges and solid end bays. | [KMUTT N7](https://bgm.kmutt.ac.th/MapNavi/N7.html) |
+| N8 | Low service building with dark eaves and broad openings. | [KMUTT N8](https://bgm.kmutt.ac.th/MapNavi/N8.html) |
+| N9 | Curved green glazing, pale side walls and angled orange supports. | [KMUTT N9](https://bgm.kmutt.ac.th/MapNavi/N9.html) · [FIBO](https://fibo.kmutt.ac.th/about/new-building/) |
+| N10 | Green glass facing the plaza and different window layouts on each wing. | [KMUTT N10](https://bgm.kmutt.ac.th/MapNavi/N10.html) |
+| N11 | Glazed entrance and horizontal upper windows. | [KMUTT N11](https://bgm.kmutt.ac.th/MapNavi/N11.html) |
+| N12 | Tall glazed bays and a brick-colored upper band. Footprint estimated from the plan. | [KMUTT N12](https://bgm.kmutt.ac.th/MapNavi/N12.html) |
+| N13 | Service bays with light horizontal bands above. | [KMUTT N13](https://bgm.kmutt.ac.th/MapNavi/N13.html) |
+| N14 | Large service doors and thin eaves. | [KMUTT N14](https://bgm.kmutt.ac.th/MapNavi/N14.html) |
+| N15 | Deep balconies and a front lobby. | [KMUTT N15](https://bgm.kmutt.ac.th/MapNavi/N15.html) |
+| N16 | Curved slab edges, recessed glazing and orange columns facing the plaza. | [KMUTT N16](https://bgm.kmutt.ac.th/MapNavi/N16.html) · [Plaza](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod_6.jpg) |
+| N17 | Pale window bands and solid ends. The photograph covers only some wings. | [KMUTT N17](https://bgm.kmutt.ac.th/MapNavi/N17.html) |
+| N18 | Service walls and openings visible above the plaza. | [KMUTT N18](https://bgm.kmutt.ac.th/MapNavi/N18.html) |
+| N19 | Glazing and fins along the GMI frontage. | [KMUTT N19](https://bgm.kmutt.ac.th/MapNavi/N19.html) |
+| N20 | Deep vertical fins and the sequence of openings visible from the steps. | [KMUTT N20](https://bgm.kmutt.ac.th/MapNavi/N20.html) |
+| S1 | Gray frontage with strip openings. The 2025 opening announcement also shows the lobby. | [KMUTT S1](https://bgm.kmutt.ac.th/MapNavi/S1.html) · [Opening announcement](https://www.kmutt.ac.th/news/kmutt-news/10/04/2025/84838/) |
+| S2 | Alternating solid and ventilated parking bays. The seminar building uses a separate footprint and a group view. | [KMUTT S2](https://bgm.kmutt.ac.th/MapNavi/S2.html) · [S2–S4](https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod.jpg) |
+| S3 | Light walls, long windows and short runs of gold horizontal screens. | [KMUTT S3](https://bgm.kmutt.ac.th/MapNavi/S3.html) |
+| S4 | Three-, four-, eight- and eleven-storey wings. Red at the base and pale slab edges above. | [KMUTT S4](https://bgm.kmutt.ac.th/MapNavi/S4.html) · [North view](https://commons.wikimedia.org/wiki/File:KMUTT_Witsawawatthana_Building_20220927.jpg) |
+| S5 | Light brick tones and balcony bands. | [KMUTT S5](https://bgm.kmutt.ac.th/MapNavi/S5.html) |
+| S6 | Balconies and light end walls. Only part of the side is visible. | [KMUTT S6](https://bgm.kmutt.ac.th/MapNavi/S6.html) |
+| S7 | Brick-colored eaves and front glazing. | [KMUTT S7](https://bgm.kmutt.ac.th/MapNavi/S7.html) |
+| S8 | Pale walls and horizontal openings. The plan separates S8 from the combined S9 outline. | [KMUTT S8](https://bgm.kmutt.ac.th/MapNavi/S8.html) |
+| S9 | Multiple volumes and a balcony facing the parking area. | [KMUTT S9](https://bgm.kmutt.ac.th/MapNavi/S9.html) |
+| S10 | Gray surfaces and bands of openings. Trees obscure the middle of the facade. | [KMUTT S10](https://bgm.kmutt.ac.th/MapNavi/S10.html) |
+| S11 | Upper window bands and end walls. | [KMUTT S11](https://bgm.kmutt.ac.th/MapNavi/S11.html) |
+| S12 | Long runs of windows with solid end walls. | [KMUTT S12](https://bgm.kmutt.ac.th/MapNavi/S12.html) |
+| S13 | Tall solid wall facing the field and openings on the wing. | [KMUTT S13](https://bgm.kmutt.ac.th/MapNavi/S13.html) |
+| S14 | Upper fins on the field side and pale floor edges. | [KMUTT S14](https://bgm.kmutt.ac.th/MapNavi/S14.html) |
+| S15 | Brick side walls, upper screens and a central glazed section. | [KMUTT S15](https://bgm.kmutt.ac.th/MapNavi/S15.html) |
 
-สำหรับ S9 เพิ่มมวลส่วนตึกกลมเหนือฐานเดิม ตำแหน่งและรัศมีมาจากรูปวงกลมในผังที่จัดแนวกับแผนที่เปิด จึงเป็นค่าประมาณ เอกสาร มจธ. ยืนยันการใช้งานถึงชั้น 5 ใช้เป็นขอบล่างของจำนวนชั้น และคำนวณความสูงในโมเดล 18 ม. จากสมมติฐาน 3.6 ม. ต่อชั้น [บันทึกการประชุม มจธ. หน้า 1](https://p-prof.kmutt.ac.th/Meeting%20Conclusion/Meeting%20report%20P-PROF_2010_4%20%28July%29.pdf#page=1) · [ภาพอาคาร S9](https://bgm.kmutt.ac.th/MapNavi/S9.html)
+### S9 and N16
 
-การปรับรูปด้านรอบล่าสุดเพิ่มขอบช่องเว้า คิ้วกรอบ กระจก และราวระเบียงจากจังหวะที่เห็นในภาพ มิติความลึกและระยะห่างเป็นค่าประมาณ สำหรับ LX ภาพที่จุดกล้อง Learning Exchange แสดงลานขั้นกว้างและราวขอบชั้นล่าง จึงเพิ่มขั้นลานเฉพาะแนวด้านสระและตรวจระยะไม่ให้ตัดแนวโครงข่ายเดินเท้า พื้นที่น้ำ หรือฐานอาคารอื่น รูปขั้นใช้สำหรับแสดงสถาปัตยกรรม ส่วนพิกัดการขึ้นลงจริงยังต้องสำรวจ [Virtual Tour บางมด](https://www.kmutt.ac.th/virtual/bangmod/)
+The round upper portions of S9 follow circles in the aligned plan. Their positions and radii are approximate. Records confirm use through floor five, so the model uses five floors at 3.6 m each. [Meeting record, p. 1](https://p-prof.kmutt.ac.th/Meeting%20Conclusion/Meeting%20report%20P-PROF_2010_4%20%28July%29.pdf#page=1) · [S9](https://bgm.kmutt.ac.th/MapNavi/S9.html)
 
-## การตรวจฐานอาคารและดาดฟ้า LX
+At N16 the tour shows broad steps and a low railing facing the pond. The modeled steps clear the mapped paths, water and nearby buildings. Their depth and spacing still need measurements. [Virtual Tour](https://www.kmutt.ac.th/virtual/bangmod/)
 
-- เอกสาร SoA+D หน้า PDF 66 ยืนยันว่าฐานอาคารครอบคลุมชั้น 1–6 หน้า PDF 81 แสดงผังชั้น 6 เทียบกับภาพฝั่งสระและฝั่งสนามแล้วจึงแยกฐานออกจากหอสูง และทำผนังทึบกับแถบสีส้มของแกนด้านข้าง ระยะถอยและรูปขอบแต่ละชั้นยังตีความจากภาพ [เอกสาร SoA+D](https://soad.kmutt.ac.th/wp-content/uploads/2020/09/60_25_On-Physical-University_eboook.pdf#page=66) · [ภาพฝั่งสนาม](https://commons.wikimedia.org/wiki/File:KMUTT_View.jpg)
-- งานศึกษาระบบพลังงานระบุความสูงรวม 70.75 ม. นับชั้นใต้ดินและดาดฟ้าด้วย และรายงานพื้นดาดฟ้าคอนกรีตหนา 0.30 ม. กระจกลามิเนตเขียวหนา 8.38 มม. และกำลังติดตั้ง 40 kWp จึงแยกค่าความสูงรวมตามเอกสารไว้ใน GLB ส่วน 54 ม. ในโมเดลยังเป็นค่าประมาณความสูงเหนือพื้นสำหรับแสดงผล จนกว่าจะทราบระดับอ้างอิงของแต่ละชั้น [เกณฑ์อาคารเขียว มจธ.](https://sites.google.com/mail.kmutt.ac.th/learning-exchange/เกณฑ์อาคารเขียว) · [งานศึกษาระบบพลังงาน หน้า 2–3](https://directivepublications.org/journal-of-environmental-and-sciences/analysis-of-solar-power-generation-system-for-green-building-prototype-in-king-mongkuts-university-of-technology-thonburi)
-- ภาพที่ 2 ในงานศึกษาแสดงแผงโซลาร์คงที่หลายแนวบนดาดฟ้า โมเดลแสดงแถวแผงเอียง เฟรม และขาตั้ง พร้อมตรวจให้ทั้งหมดอยู่ภายในขอบหลังคา จำนวนแผง มุมเอียง พิกัดฐานยึด และอุปกรณ์ที่ภาพไม่ครอบคลุมยังต้องสำรวจ [ข้อมูลระบบพลังงานจากหอสมุด](https://www.lib.kmutt.ac.th/renewable-energy-system/)
+The SoA+D publication describes a six-level podium on PDF page 66 and shows its plan on page 81. The tower setbacks and orange core bands follow the photographs. [SoA+D](https://soad.kmutt.ac.th/wp-content/uploads/2020/09/60_25_On-Physical-University_eboook.pdf#page=66) · [Field-side view](https://commons.wikimedia.org/wiki/File:KMUTT_View.jpg)
 
-ภาพต้นทางช่วยยืนยันเฉพาะส่วนที่เห็นจริง รูปด้านหลัง ผนังในช่องแคบ ระยะช่องเปิด และรายละเอียดหลังคาหลายอาคารยังขาดภาพอิสระหรือระยะสำรวจ แผ่นภาพทั้งห้ามุมใช้ตรวจรูปทรงที่สร้างใน Blender และหาจุดผิดสังเกต ส่วนการยืนยันความตรงกับอาคารจริงรายด้านต้องมีภาพที่ระบุทิศได้หรือแบบสำรวจเพิ่มเติม
+A solar study reports a total height of 70.75 m including the basement and rooftop, a 0.30 m concrete roof slab, 8.38 mm laminated green glass and 40 kWp installed capacity. The GLB preserves the reported height separately from the 54 m above-ground estimate. [Green building criteria](https://sites.google.com/mail.kmutt.ac.th/learning-exchange/%E0%B9%80%E0%B8%81%E0%B8%93%E0%B8%91%E0%B9%8C%E0%B8%AD%E0%B8%B2%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%A7) · [Solar study, pp. 2–3](https://directivepublications.org/journal-of-environmental-and-sciences/analysis-of-solar-power-generation-system-for-green-building-prototype-in-king-mongkuts-university-of-technology-thonburi)
 
-## รายละเอียดภายนอกทั่ววิทยาเขต
+Figure 2 shows fixed solar arrays. The model keeps the panels and supports inside the roof perimeter. Panel count, tilt and anchor positions remain estimates. [Library energy project](https://www.lib.kmutt.ac.th/renewable-energy-system/)
 
-- เพิ่มกรอบช่องเปิดแบบมีความลึก และขึ้นช่องประตูตามภาพด้านหน้า 24 รายการ ซุ้ม ขั้น และเสาที่เพิ่มปรับระยะให้พอดีกับพื้นที่ว่างที่มีข้อมูล ชั้นบันไดกับเสาอยู่นอกแนวโครงข่ายเดินเท้าที่กันไว้ ตำแหน่งประตูจากภาพใช้แสดงตัวอาคาร ส่วนหมุดเดินเท้าอ้างข้อมูลแผนที่แยกกัน [สารบบรูปอาคาร มจธ.](https://bgm.kmutt.ac.th/MapNavi/MAPNAVI.html) · [Virtual Tour บางมด](https://www.kmutt.ac.th/virtual/bangmod/)
-- N8 ใช้หลังคาเพิงลาด ชั้นบริการเว้า และบานม้วนคู่ N14 ใช้หลังคาจั่ว ชายคา บานม้วน และแถบผนังแนวนอน มุมลาดและมิติได้จากการประมาณสัดส่วนภาพ [N8](https://bgm.kmutt.ac.th/MapNavi/N8.html) · [N14](https://bgm.kmutt.ac.th/MapNavi/N14.html)
-- S9 ใช้ฐานร่วมกับส่วนบนทรงโค้งสองช่วงจากผัง และช่วงตรงที่เห็นสูงกว่าในภาพ รัศมี ระยะถอย และระดับของแต่ละช่วงเป็นค่าประมาณ [ผังแม่บท](https://bgm.kmutt.ac.th/MapNavi/MAPNAVI.html) · [S9](https://bgm.kmutt.ac.th/MapNavi/S9.html)
-- S15 ใช้แผงครีบโทนไม้สองฝั่งของช่องทางเข้ากลาง S2 ปีกจอดรถเพิ่มซี่โลหะในแถบช่องเปิด N13 และ S10 เพิ่มแนวระแนงตามภาพ ระยะห่างและขนาดแผงใช้สัดส่วนโดยประมาณ [S15](https://bgm.kmutt.ac.th/MapNavi/S15.html) · [S2](https://bgm.kmutt.ac.th/MapNavi/S2.html) · [N13](https://bgm.kmutt.ac.th/MapNavi/N13.html) · [S10](https://bgm.kmutt.ac.th/MapNavi/S10.html)
+## Entrances, roofs and signs
 
-## ป้ายอาคาร
+- The entrance study covers 24 building records. Columns and steps leave space for mapped paths. Door positions come from photographs. [Campus plan](https://bgm.kmutt.ac.th/MapNavi/MAPNAVI.html) · [Tour](https://www.kmutt.ac.th/virtual/bangmod/)
+- N8 has a shed roof, a recessed service level and paired shutters. N14 has a gable, shutters and horizontal wall bands. Roof pitches and overhangs are estimates. [N8](https://bgm.kmutt.ac.th/MapNavi/N8.html) · [N14](https://bgm.kmutt.ac.th/MapNavi/N14.html)
+- The S9 massing combines a common base, two round volumes and a taller straight wing. [Plan](https://bgm.kmutt.ac.th/MapNavi/MAPNAVI.html) · [S9](https://bgm.kmutt.ac.th/MapNavi/S9.html)
+- The screens at S15 flank the entrance. The S2 parking wing has metal slats. The N13 and S10 screens follow their visible spacing. [S15](https://bgm.kmutt.ac.th/MapNavi/S15.html) · [S2](https://bgm.kmutt.ac.th/MapNavi/S2.html) · [N13](https://bgm.kmutt.ac.th/MapNavi/N13.html) · [S10](https://bgm.kmutt.ac.th/MapNavi/S10.html)
 
-ป้ายใน GLB ฉบับละเอียดมี 43 รายการบนอาคาร 33 รายการ รอบล่าสุดเพิ่มคำว่า LIBRARY และปรับข้อความสำนักหอสมุดตามภาพ N10 สร้างจากป้ายที่แยกออกจากผนังหรือเห็นตัวอักษรได้ในภาพ เช่น ป้ายสองภาษาของ N7 ป้ายคณะศิลปศาสตร์ N15 ป้ายภาควิชาวิศวกรรมคอมพิวเตอร์ในกลุ่ม S4 และป้ายภาควิชาวิศวกรรมเคมี S15 ป้ายมีระนาบตัวอักษร แผ่นป้ายหรือเสาตามลักษณะที่เห็น ขนาด พิกัด และแบบอักษรเป็นการประมาณ การสร้างรูปตัวอักษรใช้ Outfit และ Noto Sans Thai จากชุดฟอนต์เปิด ส่วนข้อมูล `signage` ในแต่ละอาคารเก็บข้อความและลิงก์ที่มา [สารบบอาคาร](https://bgm.kmutt.ac.th/MapNavi/MAPNAVI.html) · [Virtual Tour](https://www.kmutt.ac.th/virtual/bangmod/)
+The detailed GLB includes 43 signs on 33 building objects. Each node’s `signage` field records the transcription and the source. The lettering uses Outfit and Noto Sans Thai. Sizes and placement are approximate. N13, S1, S2 parking, the three- and eight-storey S4 wings and S12 still lack reliable sign evidence. [Directory](https://bgm.kmutt.ac.th/MapNavi/MAPNAVI.html) · [Tour](https://www.kmutt.ac.th/virtual/bangmod/)
 
-## หลังคาและส่วนที่เห็นจากมุมสูง
+## Camera notes
 
-ใช้ [Virtual Tour บางมด](https://www.kmutt.ac.th/virtual/bangmod/) เทียบส่วนที่เห็นจากจุดกล้องภายนอก 43 จุด หมายเลขกล้องในบันทึกนี้อ้างอิงเมนูของทัวร์ช่วงที่เก็บข้อมูล ดู [ลิงก์จุดกล้อง](tour.json) เพื่อเปิดภาพที่ต้นทาง
+The register links to 43 exterior and aerial viewpoints. Camera numbers refer to the edition reviewed in November 2026. [Tour](https://www.kmutt.ac.th/virtual/bangmod/) · [Camera register](tour.json)
 
-- N7: [ภาควิชาเคมี](https://chem.kmutt.ac.th/2019-09-19-03-23-40/th-contract) ระบุสำนักงานอาจารย์ชั้น 10 จึงปรับส่วนสูงเป็นอย่างน้อย 10 ชั้น × 3.6 ม. ส่วนเตี้ย 3 ชั้นเป็นการตีความภาพกล้อง 65/104 ทั้งสอง GLB ใช้รูปทรงส่วนสูง–ส่วนเตี้ยตรงกัน
-- S3: กล้อง 123 ระบุสนามฟุตซอลชั้น 5 ใช้เป็นหลักฐานระดับฐานอาคาร แยกส่วนสูงทางเหนือออกจากฐาน 5 ชั้น แนวแบ่งและระยะถอยประมาณจากกล้อง 102–106 ไม่ใช่แบบก่อสร้าง
-- S14: กล้อง 105 เห็นหลังคาโค้งทรงกระบอกและตัวอักษร KMUTT จึงเพิ่ม geometry หลังคาและวางอักษรตามผิวโค้ง ถอดป้าย FIET ที่เคยโยงจากกล้อง 15 ซึ่งไม่ใช่หลักฐานป้ายบนอาคารพระจอมเกล้าราชานุสรณ์
-- N11/N15: ปรับเสาทางเข้าเป็นทรงกลมผิวโลหะ N11 ยกกันสาดประมาณสองชั้นพร้อมป้ายไทย/อังกฤษตามกล้อง 16
-- เพิ่มป้ายรหัส N1, N3, N4, N11, N14 และ S4 บนปีก 4 ชั้นจากสารบบอาคาร ตำแหน่งและขนาดยังประมาณ ไม่ใช่การวัดจริง
-- N12: ถอดระนาบกระจกทั่วไปที่เคยทับกริดกระจกละเอียด ปรับผิวหลังคาสีเขียวที่เห็นในภาพมุมสูง 7 รายการ ไม่เพิ่มอุปกรณ์ดาดฟ้าในบริเวณที่ไม่มีหลักฐาน
+- **N7** has documented offices on floor ten. Cameras 65 and 104 informed the three-level lower wing. [Chemistry department](https://chem.kmutt.ac.th/2019-09-19-03-23-40/th-contract)
+- **S3** has a futsal court on floor five in camera 123. Views 102–106 informed the approximate line between the podium and north tower.
+- **S14** uses the barrel roof and lettering visible in camera 105. Camera 15 did not establish an FIET sign on the gym.
+- **N11 and N15** have round metal entrance columns. Camera 16 shows the two-level canopy and bilingual sign at N11.
+- **N1, N3, N4, N11, N14 and the four-storey S4 wing** carry code plaques based on directory images. Seven roof membranes have finishes estimated from the aerial views.
+- **N12** has a tall glazed grid. The N12 and N15 plaques follow the lettering visible near N15. [N12](https://bgm.kmutt.ac.th/MapNavi/N12.html)
 
-## ยืนยันจำนวนชั้นรอบล่าสุด
+## Floor counts checked on 5 November 2026
 
-ตรวจเมื่อ 5 พฤศจิกายน 2569 จำนวนชั้นช่วยปรับสัดส่วน ความสูงต่อชั้น ระยะถอย และรูปหลังคายังต้องวัดจริง แหล่งที่กล่าวถึงห้องชั้นสูงสุดใช้เป็นจำนวนชั้นขั้นต่ำ ไม่ถือเป็นจำนวนชั้นรวม
+A record for a room on a particular floor gives a lower bound. Older records may describe a previous use of the building.
 
-| อาคาร | หลักฐาน | ใช้ในโมเดล |
+| Code | Evidence | Estimate |
 | --- | --- | --- |
-| N2 | [รายงาน HRD ปี 2558 หน้า PDF 19](https://hrd.kmutt.ac.th/wp-content/uploads/2024/04/HRD-KMUTT-Anual-Report-2558_1585813300604.pdf#page=19) ระบุห้องสนั่น สุมิตร ชั้น 9 สำนักงานอธิการบดี | อย่างน้อย 9 ชั้น × 3.6 ม. |
-| N11 | [รายงาน SIT ปี 2024 หน้า PDF 131](https://www.sit.kmutt.ac.th/wp-content/uploads/2025/02/SIT_Annual-report-2024_14-02-2568_compressed.pdf#page=131) ระบุอาคาร SIT 5 ชั้น | 5 ชั้น × 3.6 ม. ข้อความ LX 4 ชั้นในหน้าเดียวกันหมายถึงพื้นที่ใช้งานของคณะ จึงไม่ใช้แทนจำนวนชั้นทั้ง LX |
-| N15 | [รายงาน HRD ปี 2558 หน้า PDF 18](https://hrd.kmutt.ac.th/wp-content/uploads/2024/04/HRD-KMUTT-Anual-Report-2558_1585813300604.pdf#page=18) ระบุ SoLA901 ชั้น 9 | อย่างน้อย 9 ชั้น × 3.6 ม. |
-| S11 | [STECO ติดต่อ](https://steco.kmutt.ac.th/contact-us/) ระบุชั้น 10 อาคารเรียนรวม 5 | อย่างน้อย 10 ชั้น × 3.6 ม. ภาพโครงการปรับปรุงปี 2563 เป็นภาพเสนอแบบ จึงไม่ยืนยันรูปทรงก่อสร้างจริงจากภาพนั้น |
-| S12 | [ประกาศจัดซื้อจัดจ้าง 30 เม.ย. 2569](https://www.kmutt.ac.th/procurement/procurement/cost-estimate/page/3/) ระบุห้อง CB441005 ชั้น 10 อาคารเรียนรวม 4 | อย่างน้อย 10 ชั้น × 3.6 ม. |
-| S13 | [สารบบห้องปฏิบัติการ C3](https://c3.kmutt.ac.th/lab/22) ระบุอาคารเรียนรวม 3 ชั้น 8 | อย่างน้อย 8 ชั้น × 3.6 ม. |
-| S14 | [KMUTT Mega Job Fair 2026](https://megajob.kmutt.ac.th/) ระบุอาคารพระจอมเกล้าราชานุสรณ์ 190 ปี ชั้น 3 | อย่างน้อย 3 ชั้น คงความสูงสมมติเดิม 13 ม. |
+| N2 | [2015 HRD report, p. 19](https://hrd.kmutt.ac.th/wp-content/uploads/2024/04/HRD-KMUTT-Anual-Report-2558_1585813300604.pdf#page=19) places a meeting room on floor nine. | At least 9 floors × 3.6 m |
+| N11 | [2024 SIT report, p. 131](https://www.sit.kmutt.ac.th/wp-content/uploads/2025/02/SIT_Annual-report-2024_14-02-2568_compressed.pdf#page=131) describes five floors. The four LX floors on the same page refer to the school’s occupied space. | 5 floors × 3.6 m |
+| N15 | [2015 HRD report, p. 18](https://hrd.kmutt.ac.th/wp-content/uploads/2024/04/HRD-KMUTT-Anual-Report-2558_1585813300604.pdf#page=18) lists SoLA901 on floor nine. | At least 9 floors × 3.6 m |
+| S11 | [STECO contact page](https://steco.kmutt.ac.th/contact-us/) identifies floor ten. The 2020 refurbishment images were design proposals. | At least 10 floors × 3.6 m |
+| S12 | [Procurement notice, 30 April 2026](https://www.kmutt.ac.th/procurement/procurement/cost-estimate/page/3/) identifies room CB441005 on floor ten. | At least 10 floors × 3.6 m |
+| S13 | [C3 lab directory](https://c3.kmutt.ac.th/lab/22) identifies floor eight. | At least 8 floors × 3.6 m |
+| S14 | [KMUTT Mega Job Fair 2026](https://megajob.kmutt.ac.th/) identifies floor three. | At least 3 levels, retaining the 13 m estimate |
 
-ยังมี 15 รายการใช้ความสูงสมมติ จำนวนชั้นของอีก 24 รายการมาจากเอกสารหรือแผนที่ แต่ความสูงเป็นเมตรของทั้ง 39 รายการยังไม่ใช่ผลสำรวจ ข้อมูลปี 2558 เป็นหลักฐานย้อนหลัง ต้องตรวจสภาพปัจจุบันก่อนใช้อ้างอิงงานสถาปัตยกรรม
+The dataset contains 24 objects with some floor-count evidence and 15 with assumed heights. All 39 metre heights are estimates.
 
-N12 เพิ่มแนวช่องกระจกสูงจาก [ภาพสารบบ N12](https://bgm.kmutt.ac.th/MapNavi/N12.html) และตรวจด้านที่เห็นร่วมกับ Virtual Tour จุด N15 เพิ่มป้าย N12 และป้ายระดับหลังคา N15 จากภาพที่เห็นตัวอักษรบนผนัง ขนาดและตำแหน่งเป็นค่าประมาณ อีก 6 รายการยังไม่ได้วางป้ายในโมเดล ได้แก่ N13, S1, S2 ปีกจอดรถ, S4 ปีก 3 และ 8 ชั้น และ S12 ตัวหนังสือ N13 ในภาพมีลักษณะเป็นคำกำกับภาพ จึงยังยืนยันเป็นป้ายจริงบนอาคารไม่ได้ ส่วนรายการที่เหลือต้องตรวจข้อความและตำแหน่งเพิ่มเติม ห้ามนำชื่อบนหน้าจอมาเป็นหลักฐานว่ามีป้ายจริง
+## Aerial review on 19 November 2026
 
-## ภาพมุมสูงที่ใช้ปรับโมเดล 19 พฤศจิกายน 2569
+- [Camera 104](https://www.kmutt.ac.th/virtual/bangmod/#media-index=104) shows the raised rooflight at N7 and the mechanical units at N9.
+- [Camera 105](https://www.kmutt.ac.th/virtual/bangmod/#media-index=105) shows the photovoltaic banks at N12, the greenhouse roof at N13, seams on the curved roof at S14 and two courts inside the track.
 
-- [กล้อง 104](https://www.kmutt.ac.th/virtual/bangmod/#media-index=104) ใช้เทียบช่องแสงยกสูงของ N7 และแนวเครื่องกลบนหลังคา N9
-- [กล้อง 105](https://www.kmutt.ac.th/virtual/bangmod/#media-index=105) ใช้เทียบแนวแผงโซลาร์ N12 ผิวหลังคาเรือนกระจก N13 รอยต่อหลังคาโค้ง S14 และตำแหน่งสนามย่อยสองด้านของลู่วิ่ง
-- จำนวนครีบ ความลาด ความกว้าง และระยะห่างระหว่างชิ้นส่วนยังเป็นค่าประมาณ ภาพเรนเดอร์ใช้เปรียบเทียบก่อนและหลังแก้โมเดลได้ แต่การยืนยันระยะต้องกลับไปดูข้อมูลสำรวจ
+The five elevation sheets help compare model revisions. Fin counts, pitch, widths and spacing still need measurements or photographs with a known orientation.
