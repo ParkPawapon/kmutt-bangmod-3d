@@ -1,5 +1,7 @@
 """Building signs transcribed from exterior photos and placed on the model."""
 
+import hashlib
+import json
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
@@ -220,27 +222,69 @@ SIGNS = {
 }
 
 
-def sign_atlas(glb):
-    if not features.check_feature("raqm"):
-        raise RuntimeError("Pillow with RAQM is required to shape Thai lettering")
+FONTS = Path(__file__).resolve().parent / "fonts"
+LETTERING = Path(__file__).resolve().parent / "sign-atlas.png"
+
+
+def sign_layout():
+    """Keep the pixel positions and GLB texture coordinates in one place."""
     signs = [sign for records in SIGNS.values() for sign in records]
-    slots = 4
-    slot_width, slot_height = 512, 144
+    slots, slot_width, slot_height = 4, 512, 144
     width = slots * slot_width
     height = 1 << (((len(signs) + slots - 1) // slots * slot_height) - 1).bit_length()
-    atlas = Image.new("RGBA", (width, height))
+    cells = []
+    for i, sign in enumerate(signs):
+        span_x = min(
+            slot_width - 16, round((slot_height - 16) * (sign.width / sign.height))
+        )
+        span_y = round(span_x / (sign.width / sign.height))
+        x, y = (i % slots) * slot_width + 8, (i // slots) * slot_height + 8
+        cells.append((sign, x, y, span_x, span_y))
+    return (width, height), cells
+
+
+def atlas_fingerprint(size, cells, png):
+    # Changes in wall position do not require re-typesetting the sign.
+    inputs = [size, [(s.lines, s.ink, *rect) for s, *rect in cells]]
+    digest = hashlib.sha256(json.dumps(inputs, ensure_ascii=False).encode("utf-8"))
+    for name in ("Outfit.ttf", "NotoSansThai.ttf"):
+        digest.update((FONTS / name).read_bytes())
+    return {
+        "layoutAndFonts": digest.hexdigest(),
+        "png": hashlib.sha256(png).hexdigest(),
+    }
+
+
+def sign_atlas(glb):
+    size, cells = sign_layout()
+    png = LETTERING.read_bytes()
+    hashes = json.loads(LETTERING.with_suffix(".json").read_bytes())
+    if hashes != atlas_fingerprint(size, cells, png):
+        raise ValueError(
+            "Stale sign atlas. Run python src/signs.py before building the GLB."
+        )
+    width, height = size
+    uv = {
+        sign: (x / width, y / height, (x + w) / width, (y + h) / height)
+        for sign, x, y, w, h in cells
+    }
+    return glb.lettering(png), uv
+
+
+def render_lettering():
+    """Rebuild the shared PNG only when editing lettering or fonts."""
+    if not features.check_feature("raqm"):
+        raise RuntimeError(
+            "Editing Thai signs requires Pillow with RAQM and FriBidi. See CONTRIBUTING.md."
+        )
+    size, cells = sign_layout()
+    atlas = Image.new("RGBA", size)
     draw = ImageDraw.Draw(atlas)
-    fonts = Path(__file__).parent / "fonts"
-    outfit = ImageFont.truetype(str(fonts / "Outfit.ttf"), 84)
-    thai = ImageFont.truetype(str(fonts / "NotoSansThai.ttf"), 84)
+    outfit = ImageFont.truetype(str(FONTS / "Outfit.ttf"), 84)
+    thai = ImageFont.truetype(str(FONTS / "NotoSansThai.ttf"), 84)
     for font in (outfit, thai):
         font.set_variation_by_name("SemiBold")
-    uv = {}
-    for i, sign in enumerate(signs):
-        ratio = sign.width / sign.height
-        span_x = min(slot_width - 16, round((slot_height - 16) * ratio))
-        span_y = round(span_x / ratio)
-        x, y = (i % slots) * slot_width + 8, (i // slots) * slot_height + 8
+    for sign, x, y, span_x, span_y in cells:
         line_height = (span_y - 12) / len(sign.lines)
         for index, line in enumerate(sign.lines):
             font = (
@@ -263,10 +307,16 @@ def sign_atlas(glb):
                 font=scaled,
                 fill="#" + sign.ink,
             )
-        uv[sign] = (x / width, y / height, (x + span_x) / width, (y + span_y) / height)
     data = BytesIO()
     atlas.save(data, format="PNG", optimize=True)
-    return glb.lettering(data.getvalue()), uv
+    png = data.getvalue()
+    LETTERING.write_bytes(png)
+    LETTERING.with_suffix(".json").write_text(
+        json.dumps(atlas_fingerprint(size, cells, png), indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    print(f"Prepared {len(cells)} signs in {LETTERING.name}")
 
 
 def sign_post(edge, center, offset):
@@ -366,3 +416,7 @@ def building_signs(
         ),
         *labels,
     ], evidence
+
+
+if __name__ == "__main__":
+    render_lettering()
