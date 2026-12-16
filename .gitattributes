@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.glb binary
+*.blend binary
+*.ttf binary
+*.webp binary
+*.jpg binary
+*.png binary
+*.csv text eol=lf
+*.geojson text eol=lf
