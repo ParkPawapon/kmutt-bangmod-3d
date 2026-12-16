@@ -1,14 +1,18 @@
-# การนำไปใช้
+# Terms of use
 
-สำหรับส่วนที่ผมทำขึ้นเองในโครงการนี้ ทั้งโค้ด โมเดลสามมิติ ฉาก Blender และภาพเรนเดอร์ ผมอนุญาตให้คัดลอก ใช้ แก้ไข และส่งต่อฉบับเดิมหรือฉบับดัดแปลงเพื่อการศึกษาได้ครับ เวลาเผยแพร่ต่อ ให้ระบุที่มาเป็น [ParkPawapon / kmutt-bangmod-3d](https://github.com/ParkPawapon/kmutt-bangmod-3d) แนบข้อความนี้และ [NOTICE.txt](NOTICE.txt) แล้วบอกไว้สั้น ๆ ว่าเปลี่ยนส่วนไหนไปบ้าง
+## Original work
 
-ผมใช้ข้อมูลแผนที่และภาพอ้างอิงของ มจธ. เพื่อการศึกษาเท่านั้น งานชิ้นนี้จัดทำขึ้นเอง มหาวิทยาลัยไม่ได้รับรองความถูกต้องของแบบจำลอง กรุณาตรวจสอบระยะจริงก่อนนำไปใช้ในงานที่ต้องอาศัยการวัด
+I grant permission to copy, use, modify and share the original code, 3D models, Blender scene and renders in this project for educational purposes. This permission covers both the original files and modified versions.
 
-## ส่วนที่มีเจ้าของหรือเงื่อนไขแยกต่างหาก
+When sharing these materials, credit [ParkPawapon / kmutt-bangmod-3d](https://github.com/ParkPawapon/kmutt-bangmod-3d), include these terms and [NOTICE.txt](NOTICE.txt), and briefly describe any changes.
 
-สิทธิ์ข้างต้นครอบคลุมเฉพาะส่วนที่ผมมีสิทธิ์อนุญาต ข้อมูลและผลงานของเจ้าของรายอื่นยังใช้เงื่อนไขเดิม
+I used KMUTT’s campus map and reference images for educational purposes only. This is an independent study. The university has not certified the model or its dimensions. Verify measurements on site before relying on them.
 
-- ฐานข้อมูลภูมิศาสตร์ใน `data/` เผยแพร่ภายใต้ [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) เครดิตผู้จัดทำแผนที่และแหล่งข้อมูลต้นทางอยู่ใน [NOTICE.txt](NOTICE.txt) เมื่อแชร์โมเดลให้เก็บเครดิตและแนบชุดข้อมูลที่ใช้สร้าง หรือให้ลิงก์ดาวน์โหลดชุดข้อมูลรุ่นเดียวกัน
-- ภาพจาก Wikimedia Commons ดูชื่อผู้ถ่าย หน้าต้นทาง สัญญาอนุญาต และการย่อขนาดแยกต่อภาพใน [LICENSES.csv](references/LICENSES.csv) เงื่อนไขการใช้ภาพแต่ละภาพเป็นไปตามที่ระบุไว้ในนั้น
-- ภาพของมหาวิทยาลัยและแหล่งอ้างอิงที่ให้ไว้เป็นลิงก์ยังเป็นของเจ้าของเดิม การใส่ลิงก์ในบันทึกไม่ได้ให้สิทธิ์แจกจ่ายภาพต้นฉบับ
-- ฟอนต์ Noto Sans Thai และ Outfit ใช้ SIL Open Font License 1.1 เอกสารอยู่ใน [โฟลเดอร์ฟอนต์](src/fonts)
+## Third-party material and geographic data
+
+The permission above covers only work that I have the right to license. It does not limit the rights granted by the following licenses.
+
+- The geographic database in `data/` is available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Keep the map credits in [NOTICE.txt](NOTICE.txt) with the model and provide the corresponding dataset or a download link for that version.
+- Wikimedia Commons photographs retain their individual licenses. [LICENSES.csv](references/LICENSES.csv) lists the photographer, source, license and any resizing for each file.
+- The university and other owners retain rights to their reference images. A link to an image does not grant permission to redistribute it.
+- Noto Sans Thai and Outfit are distributed under the SIL Open Font License 1.1. The [font directory](src/fonts) contains both license texts.

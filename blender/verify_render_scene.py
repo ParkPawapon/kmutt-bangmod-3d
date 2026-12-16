@@ -45,6 +45,10 @@ def main():
             raise ValueError(f"Building is in the wrong collection: {id_}")
     if bpy.utils.blend_paths(packed=False) or bpy.data.texts:
         raise ValueError("Expected a self-contained scene without scripts")
+    for block in bpy.data.user_map():
+        animation = getattr(block, "animation_data", None)
+        if animation and animation.drivers:
+            raise ValueError(f"Unexpected animation drivers in {block.name}")
     if len(bpy.data.cameras) != 19:
         raise ValueError("Expected nineteen campus and building cameras")
     if bpy.data.libraries:

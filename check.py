@@ -8,6 +8,7 @@ import re
 import struct
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -16,6 +17,30 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 REFERENCES = ROOT / "references"
+
+
+def check_source_url(value):
+    url = urlsplit(value)
+    if (
+        url.scheme != "https"
+        or not url.hostname
+        or url.username is not None
+        or "\\" in value
+    ):
+        raise ValueError(f"Expected a public HTTPS link: {value}")
+
+
+def photo_file(folder, name):
+    if not re.fullmatch(r"[^/\\:\x00-\x1f]+\.jpe?g", name, re.IGNORECASE):
+        raise ValueError(f"Invalid JPEG filename: {name}")
+    path = folder / name
+    if (
+        path.is_symlink()
+        or not path.is_file()
+        or path.resolve().parent != folder.resolve()
+    ):
+        raise ValueError(f"Expected a regular photo file: {name}")
+    return path
 
 
 def check_photos():
@@ -27,16 +52,18 @@ def check_photos():
         for key in ("author", "source_page", "license", "license_url"):
             if not row[key] or row[key] not in credits:
                 raise ValueError(f"Missing {key} for {row['source_page']}")
+        check_source_url(row["source_page"])
+        check_source_url(row["license_url"])
         name = row["file"]
         if not name and row["variant"] == "Source link only":
             continue
         if not name or name != Path(name).name or name in files:
             raise ValueError(f"Invalid or duplicate photo: {name}")
         files.add(name)
-        path = REFERENCES / "photos" / name
+        path = photo_file(REFERENCES / "photos", name)
         if hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
             raise ValueError(f"Photo checksum changed: {name}")
-        with Image.open(path) as image:
+        with Image.open(path, formats=("JPEG",)) as image:
             if image.size != (int(row["width"]), int(row["height"])):
                 raise ValueError(f"Photo size differs from the credits: {name}")
             image.verify()
@@ -44,13 +71,12 @@ def check_photos():
         p.name for p in (REFERENCES / "photos").iterdir() if p.is_file()
     }:
         raise ValueError("Photo files and credit register disagree")
-    print(
-        f"{len(files)} credited photos and {len(rows) - len(files)} link-only entries"
-    )
+    print(f"Credited photos: {len(files)}. Additional links: {len(rows) - len(files)}")
 
 
 def check_sources():
     registry = json.loads((REFERENCES / "tour.json").read_bytes())
+    check_source_url(registry["source"])
     cameras = {c["cameraIndex"]: c["source"] for c in registry["cameras"]}
     buildings = {b["featureId"]: b for b in registry["buildings"]}
     catalog = json.loads((ROOT / "data/buildings.json").read_bytes())
@@ -80,6 +106,7 @@ def check_sources():
             continue
         for node in nodes:
             row = buildings[node["featureId"]]
+            check_source_url(row["atlasSource"])
             indices = set(row["contextCameras"])
             used = {int(i) for i in re.findall(r"media-index=(\d+)", json.dumps(node))}
             if (
@@ -91,17 +118,39 @@ def check_sources():
     print(f"{len(buildings)} buildings and {len(cameras)} exterior camera links")
 
 
+def check_link(root, page, value):
+    url = urlsplit(value)
+    if url.scheme or url.netloc:
+        check_source_url(value)
+        return
+    local = unquote(url.path)
+    if not local:
+        return
+    # Reject absolute or network paths before any filesystem access.
+    if local.startswith("/") or "\\" in local or ":" in local:
+        raise ValueError(f"Unexpected path in {page.name}: {value}")
+    target = (page.parent / local).resolve()
+    if not target.is_relative_to(root) or not target.exists():
+        raise ValueError(f"{page.name}: missing or out-of-tree link {value}")
+
+
 def check_links():
     for directory in (ROOT, REFERENCES, ROOT / "data", ROOT / "previews"):
         for page in directory.glob("*.md"):
             for link in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
-                url = urlsplit(link)
-                if url.scheme or not url.path:
-                    continue
-                target = (page.parent / unquote(url.path)).resolve()
-                if not target.is_relative_to(ROOT) or not target.exists():
-                    raise ValueError(f"{page.name}: missing {link}")
-    print("Local document links OK")
+                check_link(ROOT, page, link)
+    print("Documentation links OK (offline)")
+
+
+def read_scene(path, limit=192 * 1024 * 1024):
+    # The current scene expands to about 84 MiB. Bound the decoder window
+    # and the total size, including concatenated frames.
+    options = {zstd.DecompressionParameter.window_log_max: 26}
+    with zstd.open(path, "rb", options=options) as stream:
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("Blender scene exceeds the expanded size limit")
+    return data
 
 
 def check_release():
@@ -110,7 +159,7 @@ def check_release():
     expected = hashlib.sha256(
         (folder / "kmutt-bangmod-detail.glb").read_bytes()
     ).hexdigest()
-    scene = zstd.decompress((folder / "kmutt-bangmod.blend").read_bytes())
+    scene = read_scene(folder / "kmutt-bangmod.blend")
     if not scene.startswith(b"BLENDER") or expected.encode("ascii") not in scene:
         raise ValueError(
             "Regenerate the compressed Blender scene from the current detail GLB"
@@ -126,7 +175,7 @@ def check_release():
         if len(files) != count:
             raise ValueError(f"Unexpected number of previews in {folder}")
         for path in files:
-            with Image.open(path) as image:
+            with Image.open(path, formats=("WEBP",)) as image:
                 if image.size != size:
                     raise ValueError(f"Unexpected dimensions: {path}")
                 image.load()
@@ -134,6 +183,7 @@ def check_release():
 
 
 if __name__ == "__main__":
+    warnings.simplefilter("error", Image.DecompressionBombWarning)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--release",

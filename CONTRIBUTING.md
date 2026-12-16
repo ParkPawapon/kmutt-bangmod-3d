@@ -1,38 +1,38 @@
-# ช่วยปรับตึกให้เหมือนขึ้น
+# Working on the campus model
 
-ถ้าเห็นจุดที่ควรแก้ เปิด [Issue](https://github.com/ParkPawapon/kmutt-bangmod-3d/issues) พร้อมรหัสอาคาร ด้านที่เห็น วันที่ถ่าย และจุดที่ต่างจากโมเดลได้เลยครับ ถ้ามีระยะที่วัดจริง ช่วยบอกหน่วยและวัดจากไหนถึงไหนด้วย เช่น จากพื้นหน้าประตูถึงใต้ท้องกันสาด
+A useful correction can be as small as the depth of a canopy. Include the building’s `featureId`, the side you saw, and the date of the observation. For a measurement, include the units and both endpoints. A photo taken from the same angle as one of the [renders](previews/README.md) makes a change easier to check.
 
-ถ้าแนบรูป รบกวนใช้รูปที่มีสิทธิ์เผยแพร่ ระบุชื่อผู้ถ่าย ที่มา และเงื่อนไข ถ้ายังไม่แน่ใจ ให้ส่งลิงก์ต้นทางแทนไฟล์ภาพ หลีกเลี่ยงรูปที่เห็นใบหน้า ป้ายทะเบียน หรือข้อมูลส่วนตัวชัดเจน
+Only attach photographs you can share. Include the photographer, date, source and license. If the rights are unclear, link to the original. Check for faces, license plates and personal information before uploading.
 
-## แก้ตรงไหน
+## Where to make a change
 
-| ส่วนที่แก้ | ไฟล์ |
+| Part | Source |
 | --- | --- |
-| ฐานอาคาร ความสูง ชื่อ และที่มา | [kmutt-bangmod.geojson](data/kmutt-bangmod.geojson) และ [วิธีอ่านฟิลด์](data/README.md) |
-| มวลอาคารต่างระดับ N7 และ S3 | [massing.py](src/massing.py) |
-| ผนัง ช่องเปิด กระจก ระแนง | [facades.py](src/facades.py) · [wall.py](src/wall.py) · [observed_elevations.py](src/observed_elevations.py) |
-| ทางเข้า ป้าย และโครงประกอบ | [entries.py](src/entries.py) · [signs.py](src/signs.py) · [exterior_features.py](src/exterior_features.py) |
-| LX และหลังคาอาคาร | [lx_exterior.py](src/lx_exterior.py) · [roof_studies.py](src/roof_studies.py) · [aerial_details.py](src/aerial_details.py) · [service_roofs.py](src/service_roofs.py) |
-| ต้นไม้ ลาน สนาม และพื้นที่ว่างตามทางเดิน | [site_model.py](src/site_model.py) · [athletics_details.py](src/athletics_details.py) · [site_paths.py](src/site_paths.py) |
+| Building names, heights and footprints | [GeoJSON](data/kmutt-bangmod.geojson) · [Field guide](data/README.md) |
+| Split heights for N7 and S3 | [massing.py](src/massing.py) |
+| Walls, openings, glazing and screens | [facades.py](src/facades.py) · [wall.py](src/wall.py) · [observed_elevations.py](src/observed_elevations.py) |
+| Entrances, signs and structures | [entries.py](src/entries.py) · [signs.py](src/signs.py) · [exterior_features.py](src/exterior_features.py) |
+| Learning Exchange and roof details | [lx_exterior.py](src/lx_exterior.py) · [roof_studies.py](src/roof_studies.py) · [aerial_details.py](src/aerial_details.py) · [service_roofs.py](src/service_roofs.py) |
+| Trees, courts and path clearances | [site_model.py](src/site_model.py) · [athletics_details.py](src/athletics_details.py) · [site_paths.py](src/site_paths.py) |
 
-## สร้างและตรวจโมเดล
+## Rebuild the models
 
-ใช้ Python 3.14 แบบ 64 บิต เปิดเทอร์มินัลที่โฟลเดอร์หลัก
+Use 64-bit Python 3.14. From the repository root, create a virtual environment.
 
 ```sh
 python -m venv .venv
 ```
 
-เปิดสภาพแวดล้อมด้วย `.\.venv\Scripts\Activate.ps1` บน PowerShell หรือ `source .venv/bin/activate` บน macOS และ Linux จากนั้นติดตั้งแพ็กเกจ
+Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS or Linux. Install the pinned wheels and run the checks.
 
 ```sh
-python -m pip install --only-binary=:all: -r requirements.txt
+python -m pip install --only-binary=:all: --require-hashes -r requirements.txt
 python check.py
 ```
 
-คำสั่งตรวจจะสร้างข้อมูลในหน่วยความจำแล้วเทียบกับไฟล์ที่มีอยู่ รวมถึงตรวจรูปทรงและเครดิตภาพ หลังติดตั้งแพ็กเกจแล้วทำงานแบบออฟไลน์ได้ การเทียบแบบไบต์ต่อไบต์อ้างอิง Windows x64 หากใช้ระบบอื่นให้ดูผลตรวจจาก CI ประกอบ
+The checks rebuild the exports in memory, compare them byte for byte and check the geometry, photo credits and references. They run offline after installation. Windows x64 is the reference platform. Native geometry libraries on other platforms can produce slightly different binary output.
 
-ถ้าปรับข้อมูลหรือโค้ดแล้ว ให้สร้างไฟล์ใหม่ตามลำดับนี้ คำสั่งสองบรรทัดแรกเขียนทับ GLB และตารางที่สร้างจาก GeoJSON
+After changing source files, run the following commands. The first two overwrite the generated GLBs, CSV and building catalog.
 
 ```sh
 python src/build.py
@@ -40,35 +40,40 @@ python src/build_detail.py
 python check.py
 ```
 
-ฉบับเว็บใช้ `KHR_mesh_quantization` ค่าต่างของตำแหน่งหลังถอดรหัสต้องไม่เกิน 2 มม. เมื่อเทียบกับฉบับละเอียด เกณฑ์นี้ใช้ตรวจการบีบอัดไฟล์เท่านั้น ความคลาดเคลื่อนจากอาคารจริงยังต้องวัดที่สถานที่จริง
+The detailed and web GLBs use `KHR_mesh_quantization`. Decoded web positions must stay within 2 mm of the corresponding detailed model vertices. That figure measures compression error only. Physical dimensions still need a survey.
 
-## แก้ข้อความบนป้าย
+## Edit sign lettering
 
-การแก้ตัวตึกใช้ [ภาพป้ายที่เตรียมไว้](src/sign-atlas.png) ได้เลย ถ้าปรับข้อความ สีตัวหนังสือ สัดส่วนป้าย หรือฟอนต์ ให้สร้างภาพป้ายใหม่ด้วย `python src/signs.py` ก่อนเรียก `python src/build_detail.py` แล้วเก็บทั้ง `sign-atlas.png` และ `sign-atlas.json` ที่สร้างใหม่ไว้ด้วยกัน โปรแกรมจะตรวจลำดับป้าย ตำแหน่งในภาพ ตัวอักษร ฟอนต์ และไฟล์ภาพก่อนฝังลง GLB
-
-เฉพาะขั้นจัดตัวอักษรไทยต้องใช้ Pillow ที่มี RAQM และ FriBidi ลองรัน `python -c "from PIL import features; print(features.check_feature('raqm'))"` ถ้าได้ `False` ให้ตรวจว่ามี FriBidi ที่ตรงกับสถาปัตยกรรมของ Python และระบบมองเห็นไลบรารีนั้น บนเครื่องที่ใช้ทำโมเดลนี้มี `libfribidi-0.dll` จาก MSYS2 UCRT64 ใน PATH
-
-## Blender 4.5 LTS
-
-ถ้าแก้ฉากด้วยมือ ให้เก็บไฟล์งานแยกไว้ก่อน สคริปต์สร้างฉากใหม่จาก GLB โดยไม่อ่านการแก้ไขจากไฟล์ Blender เดิม เปลี่ยน `blender` เป็นพาธของโปรแกรมหากยังไม่ได้ตั้ง PATH
+The generator uses a [packed lettering sheet](src/sign-atlas.png). Ordinary geometry changes do not require system fonts or text shaping libraries. Changes to sign text, ink, aspect ratio, layout or fonts require a new sheet. Keep the PNG and its [fingerprint](src/sign-atlas.json) together.
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python blender/render.py -- --model models/kmutt-bangmod-detail.glb --output dist --scene-only
-blender --background --disable-autoexec dist/kmutt-bangmod.blend --python-exit-code 1 --python blender/verify_render_scene.py -- --model models/kmutt-bangmod-detail.glb
+python -c "from PIL import features; print(features.check_feature('raqm'))"
+python src/signs.py
+python src/build_detail.py
 ```
 
-ตรวจฉากที่ส่งมาด้วยได้โดยเปลี่ยน `dist/kmutt-bangmod.blend` ในบรรทัดที่สองเป็น `models/kmutt-bangmod.blend` ถ้าอยากดูการเปลี่ยนแปลงเฉพาะตึก ใช้ชื่อไฟล์ใน [แกลเลอรี](previews/README.md) ตัดนามสกุลออก เช่น
+The first command must print `True` before regenerating the sheet. Thai lettering requires Pillow with RAQM and FriBidi. The Windows reference setup uses `libfribidi-0.dll` from MSYS2 UCRT64 on PATH.
+
+## Build the Blender scene
+
+Use Blender 4.5 LTS. Replace `blender` with its full executable path if necessary. Keep hand-edited scenes in a separate file. This step imports the GLB into a fresh scene.
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python blender/render.py -- --model models/kmutt-bangmod-detail.glb --output dist --preview --view bangmod-lx-plaza
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python blender/render.py -- --model models/kmutt-bangmod-detail.glb --output dist --scene-only
+blender --background --factory-startup --disable-autoexec dist/kmutt-bangmod.blend --python-exit-code 1 --python blender/verify_render_scene.py -- --model models/kmutt-bangmod-detail.glb
 ```
 
-ค่าเริ่มต้นใช้ CPU ถ้ามีการ์ดที่รองรับ เลือก `--device OPTIX` หรือ `--device CUDA` ได้ ลบ `--preview --view bangmod-lx-plaza` ออกเพื่อเรนเดอร์ครบ 19 มุมและบันทึกฉาก ใช้ [render_elevations.py](blender/render_elevations.py) แทน render.py กับ `--model` และ `--output` เดิมเพื่อสร้างแผ่นรูปด้าน
+To verify the included scene, use `models/kmutt-bangmod.blend` in the second command. For a single preview, use the name of a file in the [gallery](previews/README.md) without its extension.
 
-ถ้าแก้โมเดลละเอียด ให้ตรวจฉากใน `dist/` ก่อน แล้วคัดลอกไฟล์ที่ผ่านการตรวจไปไว้ใน `models/` ก่อนส่งงาน รัน `python check.py --release` เพื่อตรวจว่าฉากตรงกับ GLB และเปิดอ่านภาพเรนเดอร์ได้ครบ
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python blender/render.py -- --model models/kmutt-bangmod-detail.glb --output dist --preview --view bangmod-lx-plaza
+```
 
-## ก่อนส่ง Pull Request
+Rendering defaults to CPU. Supported NVIDIA devices can use `--device OPTIX` or `--device CUDA`. Omit `--preview --view bangmod-lx-plaza` to render all 19 cameras and save the scene. For the five elevation sheets, run [render_elevations.py](blender/render_elevations.py) with the same model and output arguments.
 
-- ระบุ `featureId` ที่แก้ แล้วแนบภาพก่อนและหลังจากมุมเดียวกัน พร้อมแหล่งอ้างอิงที่ใช้
-- แยกสิ่งที่วัดจริง สิ่งที่เห็นในภาพ และสิ่งที่ประมาณให้ชัดเจน
-- ถ้าแก้ต้นทาง ให้อัปเดตไฟล์ที่สร้างจากต้นทางนั้นและตรวจด้วย `python check.py` ถ้าแก้เฉพาะ Blender ให้บอกไว้ด้วยว่าแก้จุดไหนและคงไฟล์ต้นฉบับไว้
+## Before opening a pull request
+
+- Show the building ID, evidence and a before-and-after view from the same camera. Distinguish measured dimensions from visual estimates.
+- If the detailed GLB changed, verify the rebuilt Blender scene before replacing `models/kmutt-bangmod.blend`. Update affected previews. Describe any hand edits that the generator cannot reproduce.
+- Run `python check.py --release` and `python -m unittest discover -s tests`. The release check reads the compressed Blender file and verifies its source hash and the preview images. Open the scene in Blender for a visual check.
+- Keep local paths, credentials and unpublished material out of commits. Report sensitive issues through [the private reporting channel](SECURITY.md).
