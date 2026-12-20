@@ -15,6 +15,7 @@ from aerial_details import (
     n12_solar,
     s14_flashing,
 )
+from construction import library_portal, service_bank, tower_entry
 from entries import ENTRIES, draw_entry, select_entry_wall
 from exterior_features import greenhouse, library_stairs, tapered_fins
 from geometry import Surface, extrude
@@ -351,6 +352,7 @@ def draw_leaning_support(edge, surface, along, height):
 def draw_fibo_front(edge, surfaces, floors, storey):
     """The bowed glazed bay wraps only one part of the otherwise opaque frontage."""
     left, right = edge.length * 0.43, edge.length * 0.96
+    tower_entry(edge, surfaces, storey)
     divisions = 9
 
     def point(t, y, extra=0):
@@ -627,6 +629,11 @@ def facade_mesh(
             for floor in range(first_floor + 1, last_floor + 1):
                 y = floor * storey
                 solid(surfaces["trim"], fascia, y - 0.48, y + 0.02)
+                # A projecting metal lip casts a fine shadow on the white floor edges.
+                lip = polygon.buffer(0.997, join_style="mitre").difference(
+                    polygon.buffer(0.945, join_style="mitre")
+                )
+                solid(surfaces["lip"], lip, y - 0.08, y - 0.026)
         elif profile.eave:
             fascia = polygon.buffer(profile.eave, join_style="mitre").difference(
                 polygon.buffer(-0.04, join_style="mitre")
@@ -690,6 +697,7 @@ def facade_mesh(
                     if mode == "hub":
                         wall_mode = mode
                     if id_ == "N10":
+                        library_portal(edge, door, storey, surfaces)
                         library_bay = library_stairs(
                             edge, surfaces, door, storey, interior, solid
                         )
@@ -913,9 +921,7 @@ def facade_mesh(
                         )
                         # Pale glazed spandrels in the photographed entrance box.
                         if floor in (1, 2):
-                            band_low = base + (
-                                storey * 0.27 if floor == 1 else storey * 0.70
-                            )
+                            band_low = base + (-0.18 if floor == 1 else storey * 0.70)
                             band_top = base + (
                                 storey * 0.62 if floor == 1 else storey - 0.04
                             )
@@ -1022,6 +1028,8 @@ def facade_mesh(
             or id_ in {"S14", "N13"}
         ):
             continue
+        if volume_top == height and id_ not in {"N7", "N9", "N12", "N16", "S9"}:
+            service_bank(polygon, height, surfaces, solid)
         inset = polygon.buffer(-0.42, join_style="mitre")
         if not inset.is_empty:
             solid(
@@ -1030,7 +1038,15 @@ def facade_mesh(
                 volume_top,
                 volume_top + min(0.74, storey * 0.19),
             )
+            cap = volume_top + min(0.74, storey * 0.19)
+            coping = polygon.difference(polygon.buffer(-0.47, join_style="mitre"))
+            solid(surfaces["lip"], coping, cap, cap + 0.048)
     palette = {
+        "lip": ("Edge flashing", "b6b9b8"),
+        "intake": ("Illustrative service grille", "313c41"),
+        "casing": ("Illustrative service housing", "c1c7c2"),
+        "pad": ("Illustrative service plinth", "85867d"),
+        "frit": ("Glass safety band", "dae4dc"),
         "roof": ("Sheet metal roof", "596467")
         if service_front is not None
         else ("Roof membrane", roof_finish(id_)),
@@ -1079,8 +1095,10 @@ def facade_mesh(
     }
     primitives = []
     finishes = {
-        "glass": (0.0, 0.19),
-        "spandrel": (0.10, 0.29),
+        "lip": (0.44, 0.38),
+        "casing": (0.33, 0.44),
+        "glass": (0.28, 0.16),
+        "spandrel": (0.3, 0.19),
         "frame": (0.24, 0.39),
         "mullion": (0.42, 0.34),
         "metal": (0.72, 0.31),

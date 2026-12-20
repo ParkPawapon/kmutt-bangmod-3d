@@ -2,7 +2,9 @@
 
 An editable model of the Bangmod campus of King Mongkut’s University of Technology Thonburi in Bangkok. I built it for [Reunite](https://github.com/ParkPawapon/reunite) and separated the buildings, source data and tools so you can work on a single building without setting up the app.
 
-[Download the full project](https://github.com/ParkPawapon/kmutt-bangmod-3d/releases/latest/download/kmutt-bangmod-3d.zip) · [Download the dataset](https://github.com/ParkPawapon/kmutt-bangmod-3d/releases/latest/download/kmutt-bangmod-dataset.zip) · [Gallery](previews/README.md) · [Photo credits](references/README.md)
+[Download the full project](https://github.com/ParkPawapon/kmutt-bangmod-3d/releases/latest/download/kmutt-bangmod-3d.zip) · [Individual buildings](https://github.com/ParkPawapon/kmutt-bangmod-3d/releases/latest/download/kmutt-bangmod-buildings.zip) · [Download the dataset](https://github.com/ParkPawapon/kmutt-bangmod-3d/releases/latest/download/kmutt-bangmod-dataset.zip) · [Gallery](previews/README.md) · [Photo credits](references/README.md)
+
+![Learning Exchange at dusk across Emerald Pond, with warm and cool windows reflected on the water](previews/lighting/bangmod-dusk.webp)
 
 ![Aerial render of the Bangmod campus, with the running track to the left and the library and lecture buildings around the ponds](previews/bangmod-campus.webp)
 
@@ -13,6 +15,8 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 | Task | File | What’s inside |
 | --- | --- | --- |
 | Edit a building or set up a shot | [Blender scene](models/kmutt-bangmod.blend) | 39 building objects, materials, daylight and 19 cameras |
+| Present a view across Emerald Pond | [Dusk scene](models/kmutt-bangmod-dusk.blend) | A separate camera, window lighting, path lights and water reflections |
+| Use just one building | [39 separate GLBs](https://github.com/ParkPawapon/kmutt-bangmod-3d/releases/latest/download/kmutt-bangmod-buildings.zip) | One self-contained file per building with a local origin and a placement manifest |
 | Import the detailed model | [Detailed GLB](models/kmutt-bangmod-detail.glb) | Full exterior geometry with 32-bit floating-point positions |
 | Display the campus on the web | [Web GLB](models/kmutt-bangmod-web.glb) | The same triangles with compact position data |
 | Sketch a site layout | [Massing GLB](models/kmutt-bangmod.glb) | Simple building volumes and grounds in 196 KiB |
@@ -28,6 +32,12 @@ Compare the orange columns and curved floor edges in the [plaza photograph](http
 | --- | --- | --- |
 | ![Plaza and orange columns](previews/bangmod-lx-plaza.webp) | ![Library glazing](previews/bangmod-n10.webp) | ![Solar panels and greenhouse](previews/bangmod-n12-n13-roofs.webp) |
 
+## Working with individual buildings
+
+For a single landmark, open `N16.glb` in the [building pack](https://github.com/ParkPawapon/kmutt-bangmod-3d/releases/latest/download/kmutt-bangmod-buildings.zip). Each file uses core glTF 2.0 with metre units, embedded textures and a ground-level pivot. For a whole campus scene, use the combined GLB to share materials and tree meshes across objects.
+
+The [placement guide](data/README.md#placing-individual-buildings) explains how to put a building back at its campus coordinates. You can also [export a selection](CONTRIBUTING.md#export-individual-buildings) from the detailed model.
+
 ## Coverage and accuracy
 
 The model covers 35 campus codes, N1–N20 and S1–S15. S2 has separate parking and seminar buildings. S4 has four engineering wings. That gives you 20 objects in the N collection and 19 in S. The Grounds collection contains the paths, trees and athletic facilities.
@@ -38,4 +48,6 @@ I used KMUTT’s map and reference images for educational purposes only. This is
 - **Heights** are estimates for all 39 objects. Records or maps give floor counts or lower bounds for 24. The remaining 15 use assumed heights.
 - **Roofs and rear walls** have uneven photo coverage. The [elevation sheets](previews/README.md) show what was modeled from each side.
 
-The map snapshot dates to 4 November 2026. The latest roof and athletics details date to 19 November 2026.
+The map snapshot dates to 4 November 2026. The roof and athletics observations date to 19 November 2026. The current edition adds construction details, a landscape study and two lighting setups.
+
+The trees use eight shared meshes. One of the 419 trunk positions comes from OpenStreetMap. The other positions, benches, lights, patches of grass, road paint and pond edging are illustrative. The lit windows show a possible evening scene. They carry no room layout or occupancy data. Roof equipment with an “Illustrative service” material is an estimate. See the [exterior notes](references/EXTERIOR-REFERENCES.md) for observations tied to a particular photo.

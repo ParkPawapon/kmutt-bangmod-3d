@@ -159,16 +159,26 @@ def check_release():
     expected = hashlib.sha256(
         (folder / "kmutt-bangmod-detail.glb").read_bytes()
     ).hexdigest()
-    scene = read_scene(folder / "kmutt-bangmod.blend")
+    for name in ("kmutt-bangmod.blend", "kmutt-bangmod-dusk.blend"):
+        check_scene(folder / name, expected)
+    check_gallery()
+
+
+def check_scene(path, expected):
+    scene = read_scene(path)
     if not scene.startswith(b"BLENDER") or expected.encode("ascii") not in scene:
         raise ValueError(
             "Regenerate the compressed Blender scene from the current detail GLB"
         )
     if any(path in scene for path in (b":\\Users\\", b"/Users/", b"/home/")):
         raise ValueError("Remove local home-directory paths before publishing")
+
+
+def check_gallery():
     gallery = ROOT / "previews"
     for folder, count, size in [
         (gallery, 19, (3840, 2560)),
+        (gallery / "lighting", 1, (3840, 2160)),
         (gallery / "elevations", 5, (5760, 5250)),
     ]:
         files = list(folder.glob("*.webp"))

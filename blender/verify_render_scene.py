@@ -49,32 +49,47 @@ def main():
         animation = getattr(block, "animation_data", None)
         if animation and animation.drivers:
             raise ValueError(f"Unexpected animation drivers in {block.name}")
-    if len(bpy.data.cameras) != 19:
-        raise ValueError("Expected nineteen campus and building cameras")
+    dusk = bool(bpy.context.scene.get("lightingStudy"))
+    if len(bpy.data.cameras) != 19 + int(dusk):
+        raise ValueError("Unexpected number of campus and building cameras")
+    if dusk and (
+        bpy.context.scene.camera.name != "Emerald Pond at dusk" or not bpy.data.lights
+    ):
+        raise ValueError("Missing lighting or camera for the evening scene")
     if bpy.data.libraries:
         raise ValueError("Delivery scene depends on an external Blender library")
     textures = [image for image in bpy.data.images if image.source == "FILE"]
-    if (
-        len(textures) != 1
-        or tuple(textures[0].size) != (2048, 2048)
-        or textures[0].packed_file is None
+    if len(textures) != len(gltf["images"]) or any(
+        i.packed_file is None for i in textures
     ):
-        raise ValueError("Expected one packed 2048-square sign atlas")
-    view = gltf["bufferViews"][gltf["images"][0]["bufferView"]]
-    offset = 28 + size + view.get("byteOffset", 0)
-    image_data = raw[offset : offset + view["byteLength"]]
+        raise ValueError("Every GLB texture must be packed in the Blender scene")
+
+    def digest(blob):
+        return hashlib.sha256(blob).digest()
+
+    packed = sorted(digest(bytes(tex.packed_file.data)) for tex in textures)
+    expected_textures = []
+    for image in gltf["images"]:
+        view = gltf["bufferViews"][image["bufferView"]]
+        offset = 28 + size + view.get("byteOffset", 0)
+        expected_textures.append(digest(raw[offset : offset + view["byteLength"]]))
+    if packed != sorted(expected_textures):
+        raise ValueError("Saved Blender textures differ from the source GLB")
+    if not any(tuple(i.size) == (2048, 2048) for i in textures):
+        raise ValueError("Missing full-resolution sign lettering")
+    plants = [obj for obj in bpy.context.scene.objects if obj.name.startswith("Tree ")]
     if (
-        hashlib.sha256(bytes(textures[0].packed_file.data)).digest()
-        != hashlib.sha256(image_data).digest()
+        len(plants) != sum(n["name"].startswith("Tree ") for n in gltf["nodes"])
+        or len({p.data for p in plants}) != 8
     ):
-        raise ValueError("Saved Blender lettering atlas differs from the current GLB")
+        raise ValueError("Tree instances lost their shared meshes")
     if (
         bpy.context.scene.render.engine != "CYCLES"
         or bpy.context.scene.cycles.samples != 96
     ):
         raise ValueError("Final scene must retain Cycles 96-sample render settings")
     print(
-        "PASS editable Blender scene: current GLB SHA-256, 39 buildings, 19 cameras, current packed sign atlas, no external libraries, Cycles 96 samples"
+        f"PASS GLB SHA-256, 39 buildings, {len(bpy.data.cameras)} cameras, {len(textures)} packed textures, {len(plants)} trees, no external libraries, Cycles 96 samples"
     )
 
 

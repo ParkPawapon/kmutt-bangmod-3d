@@ -38,3 +38,9 @@ Where a floor count is available, the estimate is `floorCount × floorHeightM`. 
 ## Provenance
 
 The geographic database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It draws on [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) release 2026-10-21.0, including [Microsoft](https://github.com/microsoft/GlobalMLBuildingFootprints) and [Google Open Buildings](https://sites.research.google/gr/open-buildings/). Footprints were selected, clipped and grouped, then checked against the [campus plan](https://bgm.kmutt.ac.th/MapNavi/MAPNAVI.html). See [NOTICE.txt](../NOTICE.txt) for the full credits.
+
+## Placing individual buildings
+
+The building pack includes `placements.json`. Match each entry by `featureId`. Its `campusTranslationM` is also stored on the exported glTF node. Each file has an identity transform, with the origin at the horizontal centre of the mesh bounds at campus ground level. The centre includes projecting features such as signs and balconies.
+
+For a Y-up glTF viewer, add the three translation values once to the imported root. In Blender, use `(x, -z, y)` after import. For UTM zone 47N, add the translated east offset to the first value in `originUtmMetres` and subtract the translated glTF Z from the second. Keep the vertical coordinate relative to campus grade. No surveyed elevation datum is provided.
