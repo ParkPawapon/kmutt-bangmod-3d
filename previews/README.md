@@ -2,7 +2,9 @@
 
 [Campus overview](bangmod-campus.webp) · [Reference photos](../references/README.md) · [Building catalog](../data/kmutt-bangmod.csv)
 
-These are Blender renders. Use the filename without its extension as the view name in the [render script](../blender/render.py) to compare edits from the same camera.
+![Learning Exchange reflected in Emerald Pond at dusk](lighting/bangmod-dusk.webp)
+
+The [evening study](../blender/dusk.py) uses simulated window and path lighting. The remaining views are daytime Blender renders. Use the filename without its extension as the view name in the [render script](../blender/render.py) to compare edits from the same camera.
 
 ## Elevation sheets
 

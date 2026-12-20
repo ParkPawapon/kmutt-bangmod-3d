@@ -1,0 +1,226 @@
+"""Repeatable glTF materials in metres. All texels are synthesized locally."""
+
+from functools import lru_cache
+from io import BytesIO
+from math import cos, hypot, pi, sin
+from random import Random
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from geometry import Surface
+
+# One texture per substrate, shared across paint colours. Repeat size is in metres.
+SUBSTRATES = {
+    "Campus ground": ("plaza", 9.6),
+    "Paving #656d6d": ("asphalt", 4),
+    "Paving #c4bdab": ("pavers", 4.8),
+    "Stone terrace": ("pavers", 4.8),
+    "Ground cover": ("grass", 6),
+    "Sports surfaces #597d43": ("pitch", 14),
+    "Sports surfaces #9f5140": ("asphalt", 4),
+    "Roof membrane": ("roof", 12),
+    "Sheet metal roof": ("metal", 4),
+    "Service shutter": ("metal", 4),
+    "Facade #": ("stucco", 6),
+    "Facade accent": ("stucco", 6),
+    "Slab and coping": ("stone", 4),
+    "Formed gallery concrete": ("stone", 4),
+    "Timber-coloured cladding": ("timber", 2.4),
+    "Landscape bark": ("timber", 1.2),
+    "Pond water": ("water", 7),
+}
+
+
+def grain(rng, size, width, height):
+    """Periodic bilinear interpolation of seeded, signed noise."""
+    a = rng.uniform(-1, 1, (height, width))
+    x, y = np.arange(size) * width / size, np.arange(size) * height / size
+    col, row = x.astype(int), y.astype(int)
+    x, y = x - col, (y - row)[:, None]
+    b = a[:, col] * (1 - x) + a[:, (col + 1) % width] * x
+    return b[row] * (1 - y) + b[(row + 1) % height] * y
+
+
+def pane_sheet():
+    # Sixteen interiors shadowed at the head and jambs. These are optical
+    # backing patterns for opaque glazing, not representations of actual rooms.
+    y, x = (np.indices((512, 512)) + 0.5) / 128
+    bay = x.astype(int) + 4 * y.astype(int)
+    x, y = x % 1, y % 1
+    shade = np.choose(
+        bay,
+        [
+            0.64,
+            0.83,
+            0.76,
+            0.92,
+            0.68,
+            0.88,
+            0.55,
+            0.77,
+            0.71,
+            0.58,
+            0.91,
+            0.61,
+            0.8,
+            0.66,
+            0.59,
+            0.82,
+        ],
+    )
+    val = shade * (1 - 0.29 * y + 0.04 * np.cos(x * 6.28))
+    # Transom shadow, rear jambs, lowered blinds, pull rails and blind folds.
+    val *= np.where((x < 0.065) | (x > 0.94) | (y < 0.12), 0.76, 1)
+    val *= np.where((y > 0.73) & (y < 0.77), 0.82, 1)
+    stop = np.choose(
+        bay, [0, 0.36, 0, 0, 0.72, 0, 0, 0.25, 0, 0.88, 0.54, 0, 0, 0.24, 0, 0]
+    )
+    val = np.where(
+        (y < stop) & (x > 0.04) & (x < 0.96),
+        0.89 + 0.032 * np.sin(2 * pi * y * 35) - 0.12 * (stop - y < 0.023),
+        val,
+    )
+    val *= 0.62 + 0.38 * np.clip(np.minimum.reduce([x, 1 - x, y, 1 - y]) * 22, 0, 1)
+    return val
+
+
+def leaf_spray():
+    # A branched, alpha-tested spray. The mask cuts out real gaps between leaflets.
+    rng = Random(422)
+    image = Image.new("RGBA", (512, 512), (128, 164, 77, 0))
+    d = ImageDraw.Draw(image)
+
+    def shoot(x, y, angle, length, level):
+        end = (x + cos(angle) * length, y + sin(angle) * length)
+        d.line([(x, y), end], fill=(101, 91, 47, 255), width=level + 1)
+        for i in range(1, 8):
+            a = angle + (-1) ** i * rng.uniform(0.42, 1.1)
+            t = i / 8
+            px = x + t * (end[0] - x)
+            py = y + t * (end[1] - y)
+            if level:
+                shoot(px, py, a, length * rng.uniform(0.29, 0.48), level - 1)
+            else:
+                size = rng.uniform(13, 30)
+                v = rng.uniform(0.58, 1)
+                pts = [
+                    (
+                        px + size * (p * cos(a) - q * sin(a)),
+                        py + size * (p * sin(a) + q * cos(a)),
+                    )
+                    for p, q in [
+                        (0, 0),
+                        (0.32, 0.23),
+                        (0.69, 0.19),
+                        (1, 0),
+                        (0.64, -0.22),
+                        (0.28, -0.2),
+                    ]
+                ]
+                d.polygon(pts, fill=(int(154 * v), int(184 * v), int(86 * v), 255))
+                d.polygon(
+                    [pts[i] for i in (0, 1, 2, 3)],
+                    fill=(int(177 * v), int(203 * v), int(103 * v), 255),
+                )
+
+    for angle in (-1.91, -1.54, -1.22):
+        shoot(256, 506, angle, rng.uniform(315, 375), 2)
+    return image
+
+
+@lru_cache(None)
+def tile(kind):
+    if kind == "leaf":
+        image = leaf_spray()
+    else:
+        n = 512 if kind in ("plaza", "pavers", "glass", "roof") else 256
+        y, x = (np.indices((n, n)) + 0.5) / n
+        rng = np.random.default_rng(618)
+
+        def noise(w, h=None):
+            return grain(rng, n, w, h or w)
+
+        v = 0.92 + 0.032 * noise(5) + 0.021 * noise(19) + 0.03 * noise(n)
+        if kind in ("plaza", "pavers", "roof"):
+            nx, ny = {"plaza": (8, 8), "pavers": (8, 12), "roof": (6, 3)}[kind]
+            u = x * nx + (0.5 * ((y * ny).astype(int) % 2) if kind == "pavers" else 0)
+            v += rng.uniform(-0.05, 0.045, (ny, nx))[
+                (y * ny).astype(int), u.astype(int) % nx
+            ]
+            grout = np.minimum(
+                abs((u + 0.5) % 1 - 0.5) / nx, abs((y * ny + 0.5) % 1 - 0.5) / ny
+            )
+            v *= 1 - 0.29 * np.clip((0.0028 - grout) * 550, 0, 1)
+            if kind == "roof":
+                v -= 0.13 * np.maximum(0, noise(12, 3))
+        elif kind == "glass":
+            v = pane_sheet()
+        elif kind == "stucco":
+            v += 0.038 * noise(95, 5) + 0.018 * noise(186, 19)
+        elif kind in ("grass", "pitch"):
+            v += 0.14 * noise(113) + 0.097 * noise(23) + 0.07 * noise(7)
+            if kind == "pitch":
+                v -= 0.09 * (x < 0.5)
+        elif kind == "asphalt":
+            v += 0.11 * noise(172) + 0.037 * noise(29)
+        elif kind == "timber":
+            v += 0.11 * noise(90, 4) + 0.06 * noise(34, 2)
+        elif kind == "metal":
+            v += 0.06 * np.cos(2 * pi * 32 * y)
+        elif kind == "water":
+            v += 0.10 * noise(33, 95) + 0.06 * noise(8, 22)
+        image = Image.fromarray(np.clip(np.rint(v * 255), 0, 255).astype("uint8"))
+    stream = BytesIO()
+    image.save(stream, format="PNG")
+    return stream.getvalue()
+
+
+def glazing(surface):
+    """Give adjacent panes independent UV islands, stable in both model variants."""
+    result = Surface()
+    uv = []
+    if len(surface.indices) % 6:
+        raise ValueError("Glazing must consist of quads")
+    for i in range(0, len(surface.indices), 6):
+        a, b, c, d, e, f = surface.indices[i : i + 6]
+        if (a, c) != (d, e):
+            raise ValueError("Unexpected pane winding")
+        points = [surface.positions[j] for j in (a, b, c, f)]
+        x, y, z = points[0]
+        # Close neighbours share some blind settings while floors vary.
+        k = (round(x * 4.7) + round(z * 3.7) + round(y * 7.4)) % 16
+        if y < 1 or hypot(points[2][0] - x, points[2][2] - z) > 4:
+            k = 3
+        j = len(uv)
+        result.positions.extend(points)
+        result.normals.extend(surface.normals[q] for q in (a, b, c, f))
+        result.indices.extend([j, j + 1, j + 2, j, j + 2, j + 3])
+        uv.extend(
+            ((k % 4 + u) / 4, (k // 4 + v) / 4)
+            for u, v in ((0.01, 0.99), (0.99, 0.99), (0.99, 0.01), (0.01, 0.01))
+        )
+    return result, uv
+
+
+def finish(glb, surface, material):
+    definition = glb.doc["materials"][material]
+    name = definition["name"]
+    if name.startswith("Glazing #"):
+        kind = "glass"
+        surface, uv = glazing(surface)
+    else:
+        match = next((v for key, v in SUBSTRATES.items() if name.startswith(key)), None)
+        if not match:
+            return surface, None
+        kind, scale = match
+        uv = []
+        for (x, y, z), (a, b, c) in zip(
+            surface.positions, surface.normals, strict=True
+        ):
+            if abs(b) > 0.7:
+                uv.append((x / scale, z / scale))
+            else:
+                uv.append(((x * c - z * a) / scale, -y / scale))
+    glb.texture(material, kind, tile(kind))
+    return surface, uv

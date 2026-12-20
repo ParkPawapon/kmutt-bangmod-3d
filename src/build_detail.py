@@ -31,7 +31,7 @@ def exterior_clearances(walking, snapshot, features, campus):
         if props["kind"] in {"building", "water"}
     ]
     open_space = campus.difference(union_all(obstacles))
-    return open_space, open_space.difference(routes.buffer(0.6))
+    return open_space, open_space.difference(routes.buffer(0.6)), routes
 
 
 def build_detail(*, compact_positions=False):
@@ -42,7 +42,7 @@ def build_detail(*, compact_positions=False):
     project, _ = local_projection(metadata["originWgs84"], metadata["projectedCrs"])
     walking = json.loads((DATA / "walking-network.json").read_text(encoding="utf-8"))
     footprints = {id_: footprint for id_, _, footprint in features}
-    exterior_space, ground_clearance = exterior_clearances(
+    exterior_space, ground_clearance, paths = exterior_clearances(
         walking, snapshot, features, footprints["campus"]
     )
     frontage = {
@@ -166,6 +166,7 @@ def build_detail(*, compact_positions=False):
             else "photo-informed",
             "facadeSource": f"{atlas}{code}.html",
             "facadeScope": "Observed elevations only; remaining sides and roofs are estimates.",
+            "finishBasis": "Illustrative sill, glazing, roof flashing, paint and weathering. Materials named Illustrative service are inferred roof equipment, not an inventory.",
             "joineryBasis": "Profiled window rims and projecting mullions on existing openings; section sizes are visualization estimates.",
         }
         if id_ == "N9":
@@ -264,7 +265,9 @@ def build_detail(*, compact_positions=False):
             )
         )
     glb.mesh_coordinates()
-    for name, primitives in site_meshes(glb, features, context, project):
+    for name, primitives in site_meshes(
+        glb, features, context, project, landscape, paths
+    ):
         if primitives:
             mesh = glb.append("meshes", {"name": name, "primitives": primitives})
             landscape.append(
@@ -274,8 +277,21 @@ def build_detail(*, compact_positions=False):
                         "name": name,
                         "mesh": mesh,
                         "extras": {
+                            **(
+                                {
+                                    "placement": "Illustrative layout, not surveyed. See references/README.md for campus and court photographs."
+                                }
+                                if name
+                                in {
+                                    "Site furniture",
+                                    "Pond edging",
+                                    "Drive paint",
+                                    "Planted areas and ponds",
+                                }
+                                else {}
+                            ),
                             "castsShadow": name
-                            in {"Modeled trees", "Aerial study courts and goals"},
+                            in {"Site furniture", "Aerial study courts and goals"},
                             **(
                                 {
                                     "source": ATHLETICS_SOURCE,

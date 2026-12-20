@@ -29,6 +29,7 @@ class Glb:
             self.doc["extensionsUsed"] = ["KHR_mesh_quantization"]
             self.doc["extensionsRequired"] = ["KHR_mesh_quantization"]
         self.materials = {}
+        self.tiles = {}
 
     def mesh_coordinates(self, minimum=None, maximum=None):
         """Use one uniform local grid per mesh, preserving normals and shared edges."""
@@ -144,6 +145,22 @@ class Glb:
             data, 5120, "VEC3", 34962, len(values), stride=4, normalized=True
         )
 
+    def texture(self, material, name, png):
+        if name not in self.tiles:
+            self.bin.extend(bytes(-len(self.bin) % 4))
+            view = self.append(
+                "bufferViews",
+                {"buffer": 0, "byteOffset": len(self.bin), "byteLength": len(png)},
+            )
+            self.bin.extend(png)
+            image = self.append(
+                "images", {"name": name, "bufferView": view, "mimeType": "image/png"}
+            )
+            self.tiles[name] = self.append("textures", {"source": image})
+        self.doc["materials"][material]["pbrMetallicRoughness"]["baseColorTexture"] = {
+            "index": self.tiles[name]
+        }
+
     def lettering(self, png):
         self.bin.extend(bytes(-len(self.bin) % 4))
         view = self.append(
@@ -151,7 +168,9 @@ class Glb:
             {"buffer": 0, "byteOffset": len(self.bin), "byteLength": len(png)},
         )
         self.bin.extend(png)
-        self.doc["images"] = [{"bufferView": view, "mimeType": "image/png"}]
+        self.doc["images"] = [
+            {"name": "Bangmod lettering", "bufferView": view, "mimeType": "image/png"}
+        ]
         self.doc["textures"] = [{"source": 0}]
         material = self.material("Bangmod sign lettering", (1, 1, 1), roughness=0.79)
         definition = self.doc["materials"][material]
@@ -160,6 +179,10 @@ class Glb:
         return material
 
     def primitive(self, surface, material, *, uvs=None, derive_flat_normals=False):
+        if uvs is None and "images" in self.doc:
+            from finishes import finish
+
+            surface, uvs = finish(self, surface, material)
         count = len(surface.indices)
         if len(surface.positions) > 65535:
             indices, component = pack(f"<{count}I", *surface.indices), 5125

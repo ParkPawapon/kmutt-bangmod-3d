@@ -14,6 +14,8 @@ Only attach photographs you can share. Include the photographer, date, source an
 | Entrances, signs and structures | [entries.py](src/entries.py) · [signs.py](src/signs.py) · [exterior_features.py](src/exterior_features.py) |
 | Learning Exchange and roof details | [lx_exterior.py](src/lx_exterior.py) · [roof_studies.py](src/roof_studies.py) · [aerial_details.py](src/aerial_details.py) · [service_roofs.py](src/service_roofs.py) |
 | Trees, courts and path clearances | [site_model.py](src/site_model.py) · [athletics_details.py](src/athletics_details.py) · [site_paths.py](src/site_paths.py) |
+| Sills, roof hardware and entrance framing | [construction.py](src/construction.py) · [wall.py](src/wall.py) |
+| Surface finishes, trees, path lighting and seats | [finishes.py](src/finishes.py) · [planting.py](src/planting.py) · [site_details.py](src/site_details.py) |
 
 ## Rebuild the models
 
@@ -41,6 +43,17 @@ python check.py
 ```
 
 The detailed and web GLBs use `KHR_mesh_quantization`. Decoded web positions must stay within 2 mm of the corresponding detailed model vertices. That figure measures compression error only. Physical dimensions still need a survey.
+
+## Export individual buildings
+
+Use a fresh directory for each selection. The exporter writes one file per selected ID and replaces the placement manifest. Omit the IDs to generate the complete pack.
+
+```sh
+python src/export_buildings.py --output dist/pair N16 S4-11-floors
+python src/export_buildings.py --output dist/buildings
+```
+
+The exporter reads the detailed master, removes unused materials and images, and expands compressed normals for readers without KHR_mesh_quantization. Its output is independent of edits made to the Blender scene. Each building keeps its source metadata. See the [placement guide](data/README.md#placing-individual-buildings).
 
 ## Edit sign lettering
 
@@ -77,3 +90,15 @@ Rendering defaults to CPU. Supported NVIDIA devices can use `--device OPTIX` or 
 - If the detailed GLB changed, verify the rebuilt Blender scene before replacing `models/kmutt-bangmod.blend`. Update affected previews. Describe any hand edits that the generator cannot reproduce.
 - Run `python check.py --release` and `python -m unittest discover -s tests`. The release check reads the compressed Blender file and verifies its source hash and the preview images. Open the scene in Blender for a visual check.
 - Keep local paths, credentials and unpublished material out of commits. Report sensitive issues through [the private reporting channel](SECURITY.md).
+
+
+## Render the two lighting studies
+
+Use `--gallery` in place of `--scene-only` to render the 19 daylight views at 3840 × 2560 with adaptive sampling. The saved studio scene uses 96 samples. For the evening study, load the saved daylight model and use the commands below. Add `--preview` to the first command for a quick render without writing a scene.
+
+```sh
+blender --background --factory-startup --disable-autoexec models/kmutt-bangmod.blend --python-exit-code 1 --python blender/dusk.py -- --output dist/evening
+blender --background --factory-startup --disable-autoexec dist/evening/kmutt-bangmod-dusk.blend --python-exit-code 1 --python blender/verify_render_scene.py -- --model models/kmutt-bangmod-detail.glb
+```
+
+The window shader reads the `Evening windows` face-corner colour attribute. The light pattern is seeded by building, approximate bay and floor. The lamp objects live in the Path lighting collection. Edit either scene locally without changing the other. When updating the detailed GLB, rebuild and verify both scenes.

@@ -1,17 +1,15 @@
 """Campus grounds from mapped paths and documented schematic landscaping."""
 
-import itertools
 from collections import defaultdict
-from math import cos, pi, sin, sqrt
-from random import Random
 
 from shapely import set_precision, union_all
 from shapely.geometry import LineString, Point, shape
 
 from athletics_details import football_goals, painted_courts
-from exterior_features import tube
 from facades import paint, solid
 from geometry import Surface
+from planting import plant
+from site_details import amenities, paint_drives
 
 
 def surface_mesh(glb, label, layers):
@@ -63,112 +61,7 @@ def field_lines(field):
     return union_all(features).buffer(0.065).intersection(field)
 
 
-def ellipsoid(surface, center, scale, rng):
-    """Add a small, irregular canopy lobe with outward smooth normals."""
-    count = 12
-    rings = []
-    for j in range(1, 8):
-        angle = pi * j / 8
-        points = []
-        for k in range(count):
-            azimuth = 2 * pi * k / count
-            normal = (sin(angle) * cos(azimuth), cos(angle), sin(angle) * sin(azimuth))
-            radius = rng.uniform(0.95, 1.05)
-            points.append(
-                tuple(c + s * n * radius for c, s, n in zip(center, scale, normal))
-            )
-        rings.append(points)
-    top = (center[0], center[1] + scale[1], center[2])
-    bottom = (center[0], center[1] - scale[1], center[2])
-
-    def face(a, b, c):
-        normals = []
-        for point in (a, b, c):
-            normal = tuple((p - o) / (s * s) for p, o, s in zip(point, center, scale))
-            length = sqrt(sum(value * value for value in normal))
-            normals.append(tuple(value / length for value in normal))
-        surface.triangle_with_normals((a, b, c), normals)
-
-    for k in range(count):
-        nxt = (k + 1) % count
-        face(top, rings[0][nxt], rings[0][k])
-        for upper, lower in itertools.pairwise(rings):
-            face(upper[k], upper[nxt], lower[k])
-            face(upper[nxt], lower[nxt], lower[k])
-        face(rings[-1][k], rings[-1][nxt], bottom)
-
-
-def tree_mesh(glb, grounds, landscape, mapped_trees):
-    rng = Random("KMUTT Bangmod landscaping")
-    min_x, min_y, max_x, max_y = grounds.bounds
-    positions = [p for p in mapped_trees if grounds.covers(p)]
-    for ix in range(int(min_x), int(max_x) + 1, 12):
-        for iy in range(int(min_y), int(max_y) + 1, 12):
-            p = Point(ix + rng.uniform(-4, 4), iy + rng.uniform(-4, 4))
-            if not grounds.covers(p) or any(p.distance(q) < 9 for q in positions):
-                continue
-            if landscape.covers(p) or rng.random() < 0.18:
-                positions.append(p)
-    surfaces = defaultdict(Surface)
-    foliage = ("344c2c", "496839", "547742", "39583c", "648047", "70894d")
-    for p in positions:
-        height, radius = rng.uniform(5, 11), rng.uniform(2.15, 3.75)
-        lean = rng.uniform(-0.22, 0.22)
-        bark = surfaces["655039"]
-        tube(
-            bark,
-            [
-                (p.x, 0.025, -p.y),
-                (p.x + lean * 0.6, height * 0.42, -p.y),
-                (p.x + lean, height * 0.83, -p.y + 0.14),
-            ],
-            radius * 0.040,
-            sides=9,
-        )
-        angle_offset = rng.uniform(0, 2 * pi)
-        for index in range(4):
-            angle = angle_offset + index * pi / 2 + rng.uniform(-0.28, 0.28)
-            reach = radius * rng.uniform(0.43, 0.61)
-            dx, dz = cos(angle) * reach, sin(angle) * reach
-            y = height * rng.uniform(0.65, 0.76)
-            tube(
-                bark,
-                [
-                    (p.x + lean * 0.7, height * 0.41, -p.y),
-                    (p.x + dx * 0.55, y * 0.83, -p.y + dz * 0.56),
-                    (p.x + dx, y, -p.y + dz),
-                ],
-                radius * 0.022,
-                sides=7,
-            )
-            # Overlapping small crowns at different heights produce an irregular outline.
-            for layer in (0, 1):
-                shift = 0.94 if layer == 0 else rng.uniform(0.32, 0.64)
-                center = (
-                    p.x + dx * shift,
-                    y + height * layer * 0.132,
-                    -p.y + dz * shift,
-                )
-                ellipsoid(
-                    surfaces[rng.choice(foliage[:4] if layer == 0 else foliage[2:])],
-                    center,
-                    (
-                        radius * rng.uniform(0.43, 0.63),
-                        height * rng.uniform(0.11, 0.205),
-                        radius * rng.uniform(0.43, 0.60),
-                    ),
-                    rng,
-                )
-    print(
-        f"Landscaping: {len(positions)} modeled trees, including {sum(grounds.covers(p) for p in mapped_trees)} mapped tree locations"
-    )
-    return [
-        glb.primitive(surface, paint(glb, f"Landscape #{color}", color))
-        for color, surface in surfaces.items()
-    ]
-
-
-def site_meshes(glb, footprints, raw_context, project):
+def site_meshes(glb, footprints, raw_context, project, landscape, paths):
     objects = {id_: geom for id_, _, geom in footprints}
     campus = objects["campus"]
     buildings = union_all(
@@ -182,6 +75,7 @@ def site_meshes(glb, footprints, raw_context, project):
     )
     track, field = objects["running-track"], objects["sports-field"]
     lines, mapped_trees = defaultdict(list), []
+    drives = []
     for feature in raw_context["features"]:
         props = feature["properties"]
         geom = project(shape(feature["geometry"]))
@@ -189,6 +83,8 @@ def site_meshes(glb, footprints, raw_context, project):
             mapped_trees.append(geom)
         else:
             name = "road" if props["kind"] == "service" else "walk"
+            if name == "road" and props["widthM"] == 5.1:
+                drives.append(geom)
             lines[name].append(geom.buffer(props["widthM"] / 2, quad_segs=3))
     clear = campus.difference(union_all([buildings, water, track]))
     road = union_all(lines["road"]).intersection(clear)
@@ -229,10 +125,43 @@ def site_meshes(glb, footprints, raw_context, project):
             ],
         ),
     )
-    planted = union_all([green, water.buffer(4.0), track.buffer(2.3)]).intersection(
-        clear
+    verge = clear.difference(walks).difference(road)
+    yield "Drive paint", paint_drives(glb, drives, road, verge)
+    free = (
+        verge.difference(buildings.buffer(2.8))
+        .difference(paths.buffer(0.85))
+        .difference(water.buffer(0.65))
     )
-    planted = planted.difference(road).difference(walks).difference(water)
+    furniture, sites = amenities(glb, track, free, walks)
+    yield "Site furniture", furniture
+    meadow = usable.difference(paths.buffer(2)).buffer(1.65, quad_segs=2)
+    planted = union_all(
+        [meadow, green, water.buffer(4.0), track.buffer(2.3)]
+    ).intersection(clear)
+    # Allow for paved forecourts in front of the modeled central doors.
+    # These strips are surface finishes only, never routing or entrance data.
+    arrivals = union_all(
+        [
+            LineString([(-56, -97), (-55, -72)]).buffer(2.7),
+            LineString([(60, 338), (90, 321)]).buffer(3.25),
+            LineString([(-24.5, 111), (-24.4, 83)]).buffer(3.15),
+            LineString([(10.4, 102.5), (11, 87)]).buffer(3.65),
+            LineString([(-203, -91.5), (-183, -91.5)]).buffer(3.25),
+        ]
+    )
+    planted = (
+        planted.difference(road)
+        .difference(walks)
+        .difference(water)
+        .difference(arrivals)
+    )
+    shore = (
+        water.buffer(0.38, quad_segs=3)
+        .intersection(clear)
+        .difference(road)
+        .difference(walks)
+    )
+    yield "Pond edging", surface_mesh(glb, "Stone terrace", [(shore, 0.135, "989a8f")])
     yield (
         "Planted areas and ponds",
         surface_mesh(
@@ -242,14 +171,14 @@ def site_meshes(glb, footprints, raw_context, project):
                 (
                     planted,
                     0.034,
-                    "788952",
+                    "728553",
                 ),
             ],
         )
         + [
             glb.primitive(
                 surface,
-                paint(glb, "Pond water", "356a6c", metallic=0.16, roughness=0.3),
+                paint(glb, "Pond water", "225557", metallic=0.22, roughness=0.14),
             )
             for surface in [water_surface(water)]
         ],
@@ -285,7 +214,24 @@ def site_meshes(glb, footprints, raw_context, project):
             glb.primitive(net, paint(glb, "Goal net", "bfc8b7")),
         ],
     )
-    yield "Modeled trees", tree_mesh(glb, usable, green.buffer(2.0), mapped_trees)
+    # Keep the forecourt of the S15 hall and FIBO's approach open.
+    forecourts = union_all(
+        [
+            LineString([(-56, -97), (-52, -59)]).buffer(7),
+            LineString([(45, 333), (78, 311)]).buffer(6),
+        ]
+    )
+    landscape.extend(
+        plant(
+            glb,
+            usable.difference(forecourts)
+            .difference(paths.buffer(1.3))
+            .difference(union_all(sites).buffer(2.6)),
+            green.buffer(2.0),
+            mapped_trees,
+            arrivals.buffer(1.2),
+        )
+    )
 
 
 def water_surface(water):
