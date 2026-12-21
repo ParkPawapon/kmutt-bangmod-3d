@@ -7,7 +7,7 @@ from shapely.geometry import Point
 from wall import Wall
 
 
-def service_bank(outline, height, surfaces, solid):
+def service_bank(outline, height, surfaces, solid, *, reserved=None):
     """Fit a small screened service bank inside the highest flat roof."""
     if outline.area < 480 or height < 10:
         return
@@ -19,6 +19,8 @@ def service_bank(outline, height, surfaces, solid):
         key=lambda e: -e.length,
     )
     usable = outline.buffer(-1.4)
+    if reserved is not None:
+        usable = usable.difference(reserved.buffer(0.65))
     for edge in edges:
         if edge.length < 12:
             return

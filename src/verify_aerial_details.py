@@ -3,7 +3,7 @@
 import json
 from math import hypot
 
-from shapely.geometry import MultiPoint, box
+from shapely.geometry import MultiPoint, Point, box
 
 from aerial_details import AERIAL_DETAILS
 from athletics_details import ATHLETICS_SOURCE
@@ -17,6 +17,7 @@ from verify_web_model import positions, read
 ROOF_FINISHES = {
     "N7": ("Rooflight glazing", "Roof curb", "Roof fitting metal"),
     "N9": ("Mechanical housing", "Fan grille backing", "Roof fitting metal"),
+    "S9": ("Photovoltaic glass", "Photovoltaic divisions", "Roof fitting metal"),
     "N12": ("Photovoltaic glass", "Photovoltaic divisions"),
     "N13": ("Greenhouse roof panels", "Greenhouse roof shadow panels"),
     "S14": ("Vault seams", "Roof fitting metal"),
@@ -94,10 +95,12 @@ def main():
                     raise ValueError("A hard court crosses onto the grass pitch")
             else:
                 allowed = S14_MAIN.buffer(0.13) if id_ == "S14" else footprints[id_]
-                if (
-                    id_ != "S14"
-                    and min(p[1] for p in points) < node["extras"]["heightM"] - 0.02
-                ):
+                base = node["extras"]["heightM"]
+                if id_ == "S9":
+                    # The PV supports sit on the lower, round six-level wing.
+                    allowed = Point(-22.044, -283.654).buffer(8.6, quad_segs=16)
+                    base = 6 * node["extras"]["floorHeightM"]
+                if id_ != "S14" and min(p[1] for p in points) < base - 0.02:
                     raise ValueError(f"{id_}: a roof fitting is below its roof")
                 if id_ == "S14" and box(*S14_SIGN_BOUNDS).intersects(projection):
                     raise ValueError("S14 flashing crosses the KMUTT lettering")
@@ -124,7 +127,7 @@ def main():
     if checked != {*ROOF_FINISHES, sport_name}:
         raise ValueError("Aerial detail verification did not cover all records")
     print(
-        f"Checked five building roofs, two courts, goals and {triangle_count:,} detail triangles"
+        f"Checked {len(ROOF_FINISHES)} building roofs, two courts, goals and {triangle_count:,} detail triangles"
     )
 
 

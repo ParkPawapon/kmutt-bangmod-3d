@@ -4,6 +4,10 @@ The photographs in this folder come from Wikimedia Commons. Check the date befor
 
 [Photo register with dates, dimensions and SHA-256 checksums](LICENSES.csv) · [Building notes](EXTERIOR-REFERENCES.md) · [Rendered elevations](../previews/README.md)
 
+## University photographs
+
+The [field guide](field-guide.html) places model views next to links to the campus directory, panoramas and 44 additional photographs. The [university photo register](../data/photo-sources.csv) credits the publishing unit and links to each source page and image. These photographs remain on the publishers’ sites. A checksum identifies the copy examined when a site replaces an image at the same URL.
+
 ## Photo credits
 
 The title opens the source page. The last column opens the local file. “Preview” means Wikimedia resized the image. The N17 entry links to the source only, bringing the total to 18 local files and one external reference.

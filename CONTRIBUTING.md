@@ -67,6 +67,16 @@ python src/build_detail.py
 
 The first command must print `True` before regenerating the sheet. Thai lettering requires Pillow with RAQM and FriBidi. The Windows reference setup uses `libfribidi-0.dll` from MSYS2 UCRT64 on PATH.
 
+## Update the exterior study
+
+Edit the projection and trim in `src/elevation_profiles.py` and the roof sections in `src/roof_profiles.py`. Update `data/exterior-views.csv` when a view changes. For an additional university photograph, append the publisher, page, file link, dimensions and checksum to `data/photo-sources.csv`. Keep the original on the publisher’s site. Mark distant or obscured references with a leading `~`.
+
+Run `python src/view_guide.py` to refresh the local guide. Open it alongside the elevation sheets and check the building IDs. After rebuilding the daylight scene, render the six study angles with this command.
+
+```sh
+blender --background --factory-startup --disable-autoexec models/kmutt-bangmod.blend --python-exit-code 1 --python blender/render_studies.py -- --output dist/studies
+```
+
 ## Build the Blender scene
 
 Use Blender 4.5 LTS. Replace `blender` with its full executable path if necessary. Keep hand-edited scenes in a separate file. This step imports the GLB into a fresh scene.
