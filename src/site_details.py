@@ -4,8 +4,8 @@ from collections import defaultdict
 from itertools import pairwise
 from math import hypot
 
-from shapely import get_parts, prepare
-from shapely.geometry import Point, box
+from shapely import get_parts, prepare, union_all
+from shapely.geometry import Point, Polygon, box
 
 from exterior_features import tube
 from facades import paint, solid
@@ -231,3 +231,60 @@ def paint_drives(glb, edges, road, verge):
         for surface, color in [(white, "e1dfcf"), (red, "ae392c")]
         if surface.indices
     ]
+
+
+def learning_garden(glb, open_space, walks, paths, furniture):
+    """Two rows of bent white frames facing S4. Clear the walked surfaces at grade."""
+    ribs, shoes = Surface(), Surface()
+    supported = open_space.difference(walks).difference(paths.buffer(0.70))
+    blocked = []
+    for x0, count, north in [(67, 5, -88), (84, 7, -83)]:
+        for i in range(count):
+            x = x0 + 3.18 * i
+            post = box(x - 0.34, north - 0.34, x + 0.34, north + 0.34)
+            span = box(x - 0.41, north - 13, x + 0.41, north + 0.41)
+            if (
+                not supported.covers(post)
+                or not open_space.covers(span)
+                or any(f.distance(span) < 0.6 for f in furniture)
+            ):
+                continue
+            solid(shoes, post, 0.01, 0.25)
+            # Extrude the chamfered section in the vertical plane. Rotate about the local axes
+            # and keep the same winding on the sides and caps.
+            web = Polygon(
+                [
+                    (0, 0),
+                    (0, 3.74),
+                    (3.9, 6.4),
+                    (12.72, 6.4),
+                    (12.72, 6.02),
+                    (4.11, 5.83),
+                    (0.49, 3.44),
+                    (0.49, 0),
+                ]
+            )
+            panel = Surface()
+            solid(panel, web, -0.21, 0.21)
+            for start in range(0, len(panel.indices), 3):
+                a, b, c = panel.indices[start : start + 3]
+                nx, ny, nz = panel.normals[a]
+                normal = (-ny, -nz, nx)
+                ribs.triangle(
+                    tuple(
+                        (x - v, 0.24 - w, -north + u)
+                        for u, v, w in (
+                            panel.positions[a],
+                            panel.positions[b],
+                            panel.positions[c],
+                        )
+                    ),
+                    normal,
+                )
+            blocked.append(span)
+    if len(blocked) < 7:
+        raise ValueError(f"Too few Learning Garden frames: {len(blocked)}")
+    return [
+        glb.primitive(ribs, paint(glb, "Learning Garden frames", "e6e8e6")),
+        glb.primitive(shoes, paint(glb, "Garden footings", "94999a")),
+    ], union_all(blocked)

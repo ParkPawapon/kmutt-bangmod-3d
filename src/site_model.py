@@ -9,7 +9,7 @@ from athletics_details import football_goals, painted_courts
 from facades import paint, solid
 from geometry import Surface
 from planting import plant
-from site_details import amenities, paint_drives
+from site_details import amenities, learning_garden, paint_drives
 
 
 def surface_mesh(glb, label, layers):
@@ -134,6 +134,8 @@ def site_meshes(glb, footprints, raw_context, project, landscape, paths):
     )
     furniture, sites = amenities(glb, track, free, walks)
     yield "Site furniture", furniture
+    frames, garden = learning_garden(glb, clear.difference(road), walks, paths, sites)
+    yield "Learning Garden frames", frames
     meadow = usable.difference(paths.buffer(2)).buffer(1.65, quad_segs=2)
     planted = union_all(
         [meadow, green, water.buffer(4.0), track.buffer(2.3)]
@@ -229,7 +231,7 @@ def site_meshes(glb, footprints, raw_context, project, landscape, paths):
             .difference(union_all(sites).buffer(2.6)),
             green.buffer(2.0),
             mapped_trees,
-            arrivals.buffer(1.2),
+            arrivals.buffer(1.2).union(garden.buffer(2.8)),
         )
     )
 

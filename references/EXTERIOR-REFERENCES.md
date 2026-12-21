@@ -4,6 +4,15 @@ I compared the campus plan with published photographs and panoramas. A visible w
 
 [Photo credits](README.md) · [Camera index](tour.json)
 
+## Where to check the new geometry
+
+- **N2, N4, N10 and N15.** Compare the crown and the smaller roof volumes with [the views from the science cluster](https://www.kmutt.ac.th/virtual/bangmod/#media-index=104) and [the view over Liberal Arts](https://www.kmutt.ac.th/virtual/bangmod/#media-index=105). The individual ribs and fan sizes are approximations.
+- **N16, N17 and S4.** The [grounds photographs](https://sustainable.kmutt.ac.th/green-infrastructure/university-history-and-general-information/) helped distinguish the stepped garden at LX from the red balcony frames at Engineering. The white ribs on the lawn follow the visible bent profile. Their spacing and the planting are illustrative.
+- **S5 and S6.** The [residence hall photograph](https://residencehall.kmutt.ac.th/wp-content/uploads/2024/07/Banner_BM.jpg) separates the two colour schemes. Both back elevations still need checking.
+- **S11 to S14.** Compare the roof outlines with [the vertical photograph over the track](https://bgm.kmutt.ac.th/img/slide/slide121.jpg). The [CB4 courtyard photographs](https://bgm.kmutt.ac.th/view.php?page=project&id=9) show the lower walk. Small rooftop housings and service banks are illustrative. The works photographs may show a different date from the aerials.
+
+The [field guide](field-guide.html) lists individual angles and gaps. Use [the view register](../data/exterior-views.csv) to trace the source IDs without opening the guide.
+
 ## Reading the photographs
 
 | Place | What the images show | Sources |
@@ -69,7 +78,7 @@ The 39 footprints were checked against an August 2020 campus plan aligned using 
 
 ### S9 and N16
 
-The round upper portions of S9 follow circles in the aligned plan. Their positions and radii are approximate. Records confirm use through floor five, so the model uses five floors at 3.6 m each. [Meeting record, p. 1](https://p-prof.kmutt.ac.th/Meeting%20Conclusion/Meeting%20report%20P-PROF_2010_4%20%28July%29.pdf#page=1) · [S9](https://bgm.kmutt.ac.th/MapNavi/S9.html)
+The round upper portions of S9 follow circles in the aligned plan. Their positions and radii are approximate. A meeting record places a room on floor five. The [SEEM photograph of S8 and S9](https://seem.kmutt.ac.th/wp-content/uploads/2026/02/s1-1.png) shows a taller straight wing. I counted about eleven levels including the ground floor and used 3.6 m per level for a working height of 39.6 m. The three-level base and the two round portions at five and six levels are estimates. The round roof in [tour view 24](https://www.kmutt.ac.th/virtual/bangmod/#media-index=24) has a curved parapet, a shelter and a tilted array. Its placement, tilt and module dimensions here are approximate. The [connecting walkways](https://seem.kmutt.ac.th/wp-content/uploads/2026/02/s9-1.png) still need a plan to place them correctly. [Meeting record, p. 1](https://p-prof.kmutt.ac.th/Meeting%20Conclusion/Meeting%20report%20P-PROF_2010_4%20%28July%29.pdf#page=1) · [S9](https://bgm.kmutt.ac.th/MapNavi/S9.html)
 
 At N16 the tour shows broad steps and a low railing facing the pond. The modeled steps clear the mapped paths, water and nearby buildings. Their depth and spacing still need measurements. [Virtual Tour](https://www.kmutt.ac.th/virtual/bangmod/)
 
@@ -113,7 +122,7 @@ A record for a room on a particular floor gives a lower bound. Older records may
 | S13 | [C3 lab directory](https://c3.kmutt.ac.th/lab/22) identifies floor eight. | At least 8 floors × 3.6 m |
 | S14 | [KMUTT Mega Job Fair 2026](https://megajob.kmutt.ac.th/) identifies floor three. | At least 3 levels, retaining the 13 m estimate |
 
-The dataset contains 24 objects with some floor-count evidence and 15 with assumed heights. All 39 metre heights are estimates.
+The count or lower bound comes from documents or maps for 23 objects. One count comes from a photograph and 15 objects have assumed heights. All 39 metre heights are estimates.
 
 ## Aerial review on 19 November 2026
 

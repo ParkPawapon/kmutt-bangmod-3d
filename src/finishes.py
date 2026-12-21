@@ -22,6 +22,7 @@ SUBSTRATES = {
     "Roof membrane": ("roof", 12),
     "Sheet metal roof": ("metal", 4),
     "Service shutter": ("metal", 4),
+    "Elevation profile": ("stucco", 5),
     "Facade #": ("stucco", 6),
     "Facade accent": ("stucco", 6),
     "Slab and coping": ("stone", 4),
