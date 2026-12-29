@@ -178,6 +178,7 @@ def check_gallery():
     gallery = ROOT / "previews"
     for folder, count, size in [
         (gallery, 19, (3840, 2560)),
+        (gallery / "studies", 6, (2560, 1600)),
         (gallery / "lighting", 1, (3840, 2160)),
         (gallery / "elevations", 5, (5760, 5250)),
     ]:
@@ -209,8 +210,12 @@ if __name__ == "__main__":
         "verify_reveal_normals",
         "verify_landmarks",
         "verify_aerial_details",
+        "verify_profiles",
+        "view_guide",
     ):
-        flags = ["--check"] if script.startswith("build") else []
+        flags = (
+            ["--check"] if script.startswith("build") or script == "view_guide" else []
+        )
         subprocess.run(
             [sys.executable, str(ROOT / "src" / f"{script}.py"), *flags], check=True
         )

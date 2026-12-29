@@ -10,8 +10,10 @@ Start with [the catalog](kmutt-bangmod.csv). Use `featureId` to look up the same
 | [kmutt-bangmod.csv](kmutt-bangmod.csv) | Spreadsheet catalog, encoded as UTF-8 with a byte order mark. |
 | [buildings.json](buildings.json) | Building records with upstream IDs, nested sources and versions where available. |
 | [tour.json](../references/tour.json) | Exterior viewpoints from the KMUTT Bangmod Virtual Tour, indexed by building. |
+| [exterior-views.csv](exterior-views.csv) | One record per object with five groups of source links, a modeling note and the next useful photograph. |
+| [photo-sources.csv](photo-sources.csv) | Publisher, source page, image link, original pixel dimensions and SHA-256 of each file examined. |
 
-The generator replaces the CSV and buildings.json on each build. The original Thai names remain in `nameTh` alongside English names in `nameEn`.
+The generator replaces kmutt-bangmod.csv and buildings.json on each build. The original Thai names remain in `nameTh` alongside English names in `nameEn`.
 
 ## Coordinates
 
@@ -30,10 +32,20 @@ GeoJSON uses WGS84 **longitude, latitude**. The generator projects coordinates t
 | --- | ---: | --- |
 | published-levels | 7 | Published floor count |
 | mapped-levels | 6 | Floor count from map data |
-| at-least-levels | 11 | A source identifies a room or activity on this floor. Higher floors may exist. |
+| at-least-levels | 10 | A source identifies a room or activity on this floor. Higher floors may exist. |
+| photo-levels | 1 | S9 tall wing only. Estimated from a photograph, including the ground floor. |
 | assumed | 15 | No documented floor count in this snapshot |
 
 Where a floor count is available, the estimate is `floorCount × floorHeightM`. The evidence is in `heightSource`. For Learning Exchange, the model uses 15 floors at 3.6 m each, giving 54 m. The [rooftop solar study](https://directivepublications.org/journal-of-environmental-and-sciences/analysis-of-solar-power-generation-system-for-green-building-prototype-in-king-mongkuts-university-of-technology-thonburi) reports 70.75 m including the basement and rooftop. The two figures use different reference levels.
+
+## Following a view reference
+
+In the detailed and web GLBs, split `node.extras.viewRecord` at `#`. The suffix is the `featureId` row key in the CSV. Each view field contains space-separated references.
+
+- `A` opens the building directory entry in `tour.json` under `atlasSource`. Front means the entrance or the main public view in that directory.
+- `V105` means camera 105 in the same index. Other IDs refer to `id` in `photo-sources.csv`. Photo numbers in the field guide follow the file order starting at 1.
+- A leading `~` indicates a partial, distant or group view. Grounds include nearby paths, vegetation and approaches. A link documents only what is visible.
+- `missing` means there is no usable view in this set. Use `needsPhoto` when planning fieldwork. A modeled rear wall can repeat the front profile without any photograph of that wall.
 
 ## Provenance
 

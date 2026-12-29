@@ -9,6 +9,10 @@ from exterior_features import tube
 AERIAL_DETAILS = {
     "N7": (104, ["raised glazed rooflight", "low rooflight curb and transverse bars"]),
     "N9": (104, ["row of rooftop mechanical units", "fan grilles and supporting curb"]),
+    "S9": (
+        24,
+        ["photovoltaic modules on the round roof", "curved parapet", "access shelter"],
+    ),
     "N12": (105, ["two photovoltaic banks", "framed modules and separation aisle"]),
     "N13": (105, ["green paneled roof infill behind the white trellis"]),
     "S14": (105, ["repeating roof seams and pale end flashing"]),

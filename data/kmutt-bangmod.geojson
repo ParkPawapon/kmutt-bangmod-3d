@@ -1514,11 +1514,11 @@
         "code": "S9",
         "nameEn": "Energy, Environment and Materials",
         "part": null,
-        "heightM": 18,
-        "heightBasis": "at-least-levels",
-        "floorCount": 5,
+        "heightM": 39.6,
+        "heightBasis": "photo-levels",
+        "floorCount": 11,
         "floorHeightM": 3.6,
-        "heightSource": "https://p-prof.kmutt.ac.th/Meeting%20Conclusion/Meeting%20report%20P-PROF_2010_4%20%28July%29.pdf#page=1",
+        "heightSource": "https://seem.kmutt.ac.th/wp-content/uploads/2026/02/s1-1.png",
         "footprintNote": "Base geometry adjusted to remove the overlap with S8."
       }
     },

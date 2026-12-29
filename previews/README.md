@@ -4,7 +4,17 @@
 
 ![Learning Exchange reflected in Emerald Pond at dusk](lighting/bangmod-dusk.webp)
 
-The [evening study](../blender/dusk.py) uses simulated window and path lighting. The remaining views are daytime Blender renders. Use the filename without its extension as the view name in the [render script](../blender/render.py) to compare edits from the same camera.
+The [evening study](../blender/dusk.py) uses simulated window and path lighting. The remaining views are daytime Blender renders. For the main gallery use the filename without its extension as the view name in the [render script](../blender/render.py).
+
+## Exterior studies
+
+These six cameras use [render_studies.py](../blender/render_studies.py). Open the local [field guide](../references/field-guide.html) to check individual buildings against the source links.
+
+| Learning Garden | Office of the President | LX terraces |
+| --- | --- | --- |
+| ![Engineering and garden](studies/garden.webp) | ![Crown on N2](studies/president.webp) | ![Terrace levels](studies/terraces.webp) |
+| **Residence halls** | **Energy, Environment and Materials** | **Science buildings** |
+| ![S5 and S6 balconies](studies/residences.webp) | ![S8 and S9](studies/energy.webp) | ![Science roofs](studies/science.webp) |
 
 ## Elevation sheets
 
