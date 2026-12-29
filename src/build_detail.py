@@ -3,8 +3,8 @@
 import argparse
 import json
 
-from shapely import orient_polygons, union_all
-from shapely.geometry import Point, box
+from shapely import union_all
+from shapely.geometry import Point
 
 from aerial_details import AERIAL_DETAILS
 from athletics_details import ATHLETICS_SOURCE
@@ -31,7 +31,7 @@ def exterior_clearances(walking, snapshot, features, campus):
         if props["kind"] in {"building", "water"}
     ]
     open_space = campus.difference(union_all(obstacles))
-    return open_space, open_space.difference(routes.buffer(0.6))
+    return open_space, open_space.difference(routes.buffer(0.6)), routes
 
 
 def build_detail(*, compact_positions=False):
@@ -42,7 +42,7 @@ def build_detail(*, compact_positions=False):
     project, _ = local_projection(metadata["originWgs84"], metadata["projectedCrs"])
     walking = json.loads((DATA / "walking-network.json").read_text(encoding="utf-8"))
     footprints = {id_: footprint for id_, _, footprint in features}
-    exterior_space, ground_clearance = exterior_clearances(
+    exterior_space, ground_clearance, paths = exterior_clearances(
         walking, snapshot, features, footprints["campus"]
     )
     frontage = {
@@ -84,10 +84,10 @@ def build_detail(*, compact_positions=False):
     }
     # The registered atlas shows two circular bays alongside the taller straight wing.
     s9_wings = (
-        (Point(-22.044, -283.654).buffer(8.6, quad_segs=16), 0.90),
-        (Point(-22.8, -265.8).buffer(5.1, quad_segs=14), 0.74),
+        (Point(-22.044, -283.654).buffer(8.6, quad_segs=16), 6 / 11),
+        (Point(-22.8, -265.8).buffer(5.1, quad_segs=14), 5 / 11),
     )
-    s9_tier = orient_polygons(box(-66.5, -273.4, -30.4, -257.0))
+    s9_tier = height_break("S9", footprints["S9"]).upper
     if any(
         not footprints["S9"].covers(wing)
         for wing in (s9_tier, *(outline for outline, _ in s9_wings))
@@ -147,11 +147,7 @@ def build_detail(*, compact_positions=False):
                         exterior_space=exterior_space,
                         ground_clearance=ground_clearance,
                         round_wings=s9_wings if id_ == "S9" else (),
-                        upper_wing=s9_tier
-                        if id_ == "S9"
-                        else massing.upper
-                        if massing
-                        else None,
+                        upper_wing=massing.upper if massing else None,
                         podium_floors=massing.lower_floors if massing else 3,
                     ),
                     *plaques,
@@ -166,6 +162,8 @@ def build_detail(*, compact_positions=False):
             else "photo-informed",
             "facadeSource": f"{atlas}{code}.html",
             "facadeScope": "Observed elevations only; remaining sides and roofs are estimates.",
+            "viewRecord": f"data/exterior-views.csv#{id_}",
+            "finishBasis": "Illustrative sill, glazing, roof flashing, paint and weathering. Materials named Illustrative service are inferred roof equipment, not an inventory.",
             "joineryBasis": "Profiled window rims and projecting mullions on existing openings; section sizes are visualization estimates.",
         }
         if id_ == "N9":
@@ -256,7 +254,7 @@ def build_detail(*, compact_positions=False):
             )
         elif id_ == "S9":
             extras["massingBasis"] = (
-                "Two plan-aligned round volumes and a photo-informed taller straight wing. Dimensions are estimated."
+                "Two approximate round wings at six and five levels. The taller straight wing uses eleven visible tiers including ground level, not a surveyed height."
             )
         buildings.append(
             glb.append(
@@ -264,7 +262,9 @@ def build_detail(*, compact_positions=False):
             )
         )
     glb.mesh_coordinates()
-    for name, primitives in site_meshes(glb, features, context, project):
+    for name, primitives in site_meshes(
+        glb, features, context, project, landscape, paths
+    ):
         if primitives:
             mesh = glb.append("meshes", {"name": name, "primitives": primitives})
             landscape.append(
@@ -274,8 +274,26 @@ def build_detail(*, compact_positions=False):
                         "name": name,
                         "mesh": mesh,
                         "extras": {
+                            **(
+                                {
+                                    "placement": "Illustrative layout, not surveyed. See references/README.md for campus and court photographs."
+                                }
+                                if name
+                                in {
+                                    "Site furniture",
+                                    "Learning Garden frames",
+                                    "Pond edging",
+                                    "Drive paint",
+                                    "Planted areas and ponds",
+                                }
+                                else {}
+                            ),
                             "castsShadow": name
-                            in {"Modeled trees", "Aerial study courts and goals"},
+                            in {
+                                "Site furniture",
+                                "Learning Garden frames",
+                                "Aerial study courts and goals",
+                            },
                             **(
                                 {
                                     "source": ATHLETICS_SOURCE,

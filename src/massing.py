@@ -39,6 +39,14 @@ def height_break(id_, footprint):
             "Three-level lower wing interpreted from camera 65/104 photographs. "
             "Metre heights, floor spacing and the lower-wing level count are estimates.",
         )
+    elif id_ == "S9":
+        result = Massing(
+            3,
+            orient_polygons(box(-66.5, -273.4, -30.4, -257.0)),
+            "https://seem.kmutt.ac.th/wp-content/uploads/2026/02/s1-1.png",
+            "Count of visible tiers in the tall wing, including ground level. "
+            "The podium, height per tier and wing offsets remain approximate.",
+        )
     elif id_ == "S3":
         upper = orient_polygons(footprint.intersection(box(110, -161.2, 180, -130)))
         result = Massing(

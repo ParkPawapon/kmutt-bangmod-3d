@@ -30,7 +30,22 @@ S14_SIGN_BOUNDS = (
 def roof_finish(id_):
     if id_ == "S14":
         return "b5c9b4"
-    return "819b74" if id_ in GREEN_MEMBRANES else "858e8b"
+    if id_ in GREEN_MEMBRANES:
+        return "86ac78"
+    return {
+        "N10": "94a8ac",
+        "N15": "77ac72",
+        "N17": "859eab",
+        "N19": "9caeb6",
+        "N20": "a4b4bc",
+        "S2-parking": "98b77e",
+        "S3": "b2b8b0",
+        "S4-8-floors": "a5afba",
+        "S4-11-floors": "a8b8be",
+        "S11": "a5c9b1",
+        "S12": "a1c5ad",
+        "S15": "b7c2a1",
+    }.get(id_, "858e8b")
 
 
 def s14_height(east):

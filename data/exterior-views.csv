@@ -1,0 +1,40 @@
+featureId,front,side,rear,roof,grounds,detail,needsPhoto
+N1,A,missing,missing,missing,grad3 V1 ~green27,Pale lintels above the entrance bays.,Rear wall behind the trees and the return of the entrance canopy.
+N2,A gallery green18,camp1,V106 camp1,V103 camp5 grounds11,green25 V2 green23 grounds2,"Balcony planting, raised gold lattice and two circular fan housings.",Back of the podium and the base of the crown.
+N3,A,~V104,missing,~V104 ~camp1,A ~V106,"Warm, shallow sunbreaks between openings.",Rear yard and shaded corner beside Physics.
+N4,A,A ~V104,missing,V104 ~camp1,A ~V106,Light projecting blades and a circular rooftop enclosure.,Lower return facing the adjacent laboratories.
+N5,A,A,missing,~V104,A ~green24,Deeper frames on exposed bays.,"Service elevation, roof outline and link to the next block."
+N6,A,missing,missing,~V104,A,Cream projecting brackets along the floor edges.,Obstructed side and rear of the laboratory.
+N7,A V65,V104,~V104,V104,V65,Deep white frames beneath the long rooflight.,Lower rear bays and skylight upstands.
+N8,A,~A,missing,~A,A,Dark steel edge members below the projecting roof.,Roof from above and back of the pump hall.
+N9,A V83,A V104,~V104,V104,V83,Horizontal trim around the upper glazing.,Base of the far face and round corner at ground level.
+N10,A V43,~V104,missing,V104,V43 ~green29,Pale green bands and a raised service room on the metal roof.,Library loading side and equipment layout under the cap.
+N11,A V16,~V16,missing,~V104,V16,Shaded slab ends and slim grey brackets.,Unobstructed wall beyond the covered walk.
+N12,A,A,missing,V105 angle0,A ~V105,Deeper window surrounds below the solar array.,Service stair elevation and panel mounting.
+N13,A,~A,missing,V105,A,Exposed steel bays below the greenhouse roof.,Rear junction with the workshop.
+N14,A,A,missing,~V105,A,Dark framing around the low industrial hall.,Far gable and roof ridge from the yard.
+N15,A V90,~V105,missing,V105 angle0,V90,Two pale hipped roofs and horizontal sunshades.,Rear podium and valley between roofs.
+N16,A V64 lib1,green19 V103,V104,V105 V103,lib5 green25,"Stepped terrace, planted edges, rail and shelter beneath the tower.",Underside of the terraces and rear entrance.
+N17,A grad8,lib5 green25,~V106,V103 V105,green18 lib5,White floor bands and a roof overrun above CB2.,Ground floor facing away from the pond.
+N18,~A,missing,missing,V105 V103,A,Weathered seams over a low pitched hall.,Clear elevation behind the trees and the end wall.
+N19,A grad5 V20,~V20,missing,V105,V20,Closer vertical shading along the street facade.,Opposite wall and depth of the fin supports.
+N20,A,~V105,missing,V105,A ~grounds5,Shallow sunbreaks and a set-back rooftop enclosure.,Rear wall behind the walkway.
+S1,A grad9,~A,missing,~V106,A ~V1,Narrow vertical screen over the entry.,Side facing the boundary and canopy depth.
+S2-parking,~A,V103 V106,missing,V103 V106,~V106,Open deck edges and a row of beams at roof level.,Ramp side and back of the top deck.
+S2-seminar,~A,missing,missing,~V103,~A,Light lintels along the low seminar wing.,Separate view from the service court beside the parking block.
+S3,A V107,green28 V103,~V102,~V103,grounds3 grounds4,Champagne-coloured blades along the tall glazed face.,Lower rear floors behind the parking block.
+S4-3-floors,~A ~V18,~V18,missing,~V102,~V18,Muted red arcade edges at the low wing.,Courtyard return where the wings meet.
+S4-4-floors,~A green21,~V18,missing,V105,green20 ~grad4,Pale arcade bands below the taller red frames.,Reverse of the arcade and its link to the taller section.
+S4-8-floors,green21 green20,grounds1 ~green28 ~angle3,~V102,V103,green26 grad4 V66 V71,Red perimeter frame and rows of recessed balcony planters.,Rear balcony ends and base of the outer stair.
+S4-11-floors,green21 ~V18,green28 grounds1 ~angle3,~V102,V103,grounds4 V68 green26,Tall red frame and deep planted bands overlooking the garden.,Rear podium and parapet returns above the garden.
+S5,A banner,banner,missing,~V103,A,Pink balcony rails and deeper floor edges on the shorter block.,Reverse balcony pattern facing the boundary.
+S6,A banner,banner ~V24,missing,~V103,A,Salmon-coloured rails and shadow lines on the longer block.,Back stair and balcony end panels.
+S7,A,A,missing,missing,A,Orange lintels on the low entrance frontage.,Roof and garden side behind the trees.
+S8,A wind8,wind9,missing,~V102,wind8,White frames on the short wing next to Energy.,Back of the block and the bridge connections.
+S9,A wind8 project111,project112 wind9 V24,missing,V24 ~V102,project113 V17,"Raised window bands and two rows of PV modules on the round roof.",Back of the tower and exact floor count from a section.
+S10,A,missing,missing,missing,A,Fine dark metal trim to the small street frontage.,"Rear wall, roof and both ends behind the trees."
+S11,A,A ~camp0,missing,V102 angle0,~camp0 ~V3,Projecting white bands and a recessed rooftop housing.,Boundary elevation and low passage toward CB4.
+S12,A project91,A project96,missing,V102 angle0,project92 project93 project94 project95,Deep horizontal bands and a roof housing above the court.,Back of CB4 and height of the covered link.
+S13,A,A ~camp0,missing,V102 angle0,V3 grad7 green30,Continuous projecting bands below the green roof.,Backing wall and connections to the classroom cluster.
+S14,A V15,V102,~V105,V105 V102 angle0,V3 grad7,Metal clerestory trim below the vaulted roof.,Back of the hall beyond the field and vault end profile.
+S15,A,V103,missing,V105 V103,A ~V3,Terracotta clerestory edge on the field side.,Opposite gable and transitions over the internal court.

@@ -56,6 +56,9 @@ The exterior generator uses the centerlines to keep steps and columns clear.
 Photo credits, source pages and licenses for the included Commons images are
 listed in references/LICENSES.csv. The 3D surfaces contain no source photos.
 KMUTT Virtual Tour panoramas and campus plan artwork are linked only.
+Credits and links for 44 additional university images are in
+data/photo-sources.csv. These files remain with their publishers. The
+register covers visible exterior details only. No image rights are transferred.
 Additional exterior observations: https://fibo.kmutt.ac.th/about/new-building/
 N7 floor reference: https://chem.kmutt.ac.th/2019-09-19-03-23-40/th-contract
 See references/EXTERIOR-REFERENCES.md and references/tour.json for individual
