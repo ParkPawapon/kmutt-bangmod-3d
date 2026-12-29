@@ -187,6 +187,17 @@ class Wall:
             Opening(left + rim, right - rim, bottom + rim, top - rim, 0.024),
             front=frame_face,
         )
+        if opening.finish == "glass" and opening.depth >= 0.10 and bottom > 0.25:
+            # Folded sill over the reveal with a projecting drip edge.
+            self.bar(
+                surfaces["lip"],
+                left + 0.012,
+                right - 0.012,
+                bottom + 0.004,
+                bottom + 0.035,
+                offset,
+                0.052,
+            )
         clear = right - left - 2 * rim
         panes = max(1, round(clear / 1.45))
         for i in range(panes):

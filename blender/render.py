@@ -30,6 +30,11 @@ def arguments():
         action="store_true",
         help="Save the editable scene without rendering any stills",
     )
+    output_mode.add_argument(
+        "--gallery",
+        action="store_true",
+        help="Render full-size plates with adaptive sampling, without saving a scene",
+    )
     output_mode.add_argument("--preview", action="store_true")
     output_mode.add_argument("--loading-poster", action="store_true")
     parser.add_argument(
@@ -63,6 +68,7 @@ def configure_cycles(scene, device, preview):
         print("Cycles device: CPU", flush=True)
     scene.cycles.samples = 20 if preview else 96
     scene.cycles.use_denoising = True
+    scene.cycles.transparent_max_bounces = 20
     scene.cycles.adaptive_threshold = 0.025 if preview else 0.014
     scene.render.resolution_x = 1440 if preview else 3840
     scene.render.resolution_y = 960 if preview else 2560
@@ -72,7 +78,7 @@ def configure_cycles(scene, device, preview):
     scene.render.image_settings.color_depth = "8"
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.view_settings.exposure = -1.48
+    scene.view_settings.exposure = -1.32
 
 
 def texture_surfaces():
@@ -138,9 +144,11 @@ def texture_surfaces():
             variation = nodes.new("ShaderNodeMixRGB")
             variation.blend_type = "MULTIPLY"
             variation.inputs[0].default_value = 1
-            variation.inputs[1].default_value = shader.inputs[
-                "Base Color"
-            ].default_value
+            base = shader.inputs["Base Color"]
+            if base.is_linked:
+                links.new(base.links[0].from_socket, variation.inputs[1])
+            else:
+                variation.inputs[1].default_value = base.default_value
             links.new(coarse.outputs["Fac"], tone.inputs["Fac"])
             links.new(tone.outputs["Color"], variation.inputs[2])
             links.new(variation.outputs["Color"], shader.inputs["Base Color"])
@@ -149,8 +157,9 @@ def texture_surfaces():
 def glass_finish(tree, shader):
     """Subtle reflectance variation on modeled glazing without image textures."""
     nodes, links = tree.nodes, tree.links
-    shader.inputs["IOR"].default_value = 1.49
-    shader.inputs["Coat Weight"].default_value = 0.23
+    shader.inputs["IOR"].default_value = 1.52
+    shader.inputs["Metallic"].default_value = 0.31
+    shader.inputs["Coat Weight"].default_value = 0.55
     shader.inputs["Coat Roughness"].default_value = 0.16
     coords = nodes.new("ShaderNodeTexCoord")
     noise = nodes.new("ShaderNodeTexNoise")
@@ -175,8 +184,8 @@ def studio(scene):
     sky.sky_type = "NISHITA"
     sky.sun_elevation = 0.7
     sky.sun_rotation = 2.35
-    sky.sun_size = 0.065
-    sky.sun_intensity = 0.72
+    sky.sun_size = 0.048
+    sky.sun_intensity = 0.48
     sky.altitude = 0.05
     sky.dust_density = 0.6
     background.inputs["Strength"].default_value = 0.21
@@ -308,13 +317,16 @@ def main():
     scene = bpy.context.scene
     scene["sourceGlbSha256"] = hashlib.sha256(args.model.read_bytes()).hexdigest()
     configure_cycles(scene, args.device, args.preview)
+    if args.gallery:
+        scene.cycles.samples = 20
+        scene.cycles.adaptive_threshold = 0.045
+        scene.cycles.adaptive_min_samples = 4
+        scene.cycles.max_bounces = 5
+        scene.cycles.diffuse_bounces = 2
+        scene.cycles.glossy_bounces = 3
     bpy.context.view_layer.update()
     mesh_objects = [obj for obj in scene.objects if obj.type == "MESH"]
-    bounds = [
-        obj.matrix_world @ Vector(corner)
-        for obj in mesh_objects
-        for corner in obj.bound_box
-    ]
+
     lx_points = building_bounds(scene, "N16")
     lx_center = sum(lx_points, Vector()) / len(lx_points)
     texture_surfaces()
@@ -360,7 +372,13 @@ def main():
             "Campus overview",
             Vector((0, 0, 0)),
             (0.9, -1.45, 1.28),
-            vertices=bounds,
+            vertices=[
+                platform.matrix_world @ v.co
+                for platform in mesh_objects
+                if platform.name == "Campus platform"
+                for v in platform.data.vertices
+            ]
+            + lx_points,
         ),
         camera_for(
             scene,
@@ -514,17 +532,21 @@ def main():
     for name, camera in () if args.scene_only else named_cameras.items():
         if requested and name not in requested:
             continue
+        sky.sun_elevation = 1.29 if name == "bangmod-n10" else 0.70
         sky.sun_rotation = {
             "bangmod-s3": 0.65,
             "bangmod-fibo": 1.90,
             "bangmod-s15": 0.82,
-            "bangmod-n11": 0.65,
-            "bangmod-n10": 0.65,
-            "bangmod-n13": 1.90,
-            "bangmod-n20": 0.65,
+            "bangmod-n11": 3.05,
+            "bangmod-n10": 3.28,
+            "bangmod-n13": 2.45,
+            "bangmod-n20": 3.04,
             "bangmod-s14-entry": 1.90,
             "bangmod-s10": 1.63,
         }.get(name, 2.35)
+        scene.view_settings.exposure = (
+            -0.85 if name in {"bangmod-n10", "bangmod-n11", "bangmod-n13"} else -1.32
+        )
         scene.camera = camera
         scene.render.filepath = str((args.output / f"{name}.png").resolve())
         # Isolate elevation studies where a neighbouring building blocks the shot.
@@ -547,8 +569,10 @@ def main():
             backing.location.z = backing_height
             for obj in hidden:
                 obj.hide_render = False
-    if not args.preview:
+    if not args.preview and not args.gallery:
+        sky.sun_elevation = 0.7
         sky.sun_rotation = 2.35
+        scene.view_settings.exposure = -1.32
         scene.camera = cameras[0]
         scene.render.filepath = "//bangmod-campus.png"
         prepare_workspace(scene)
