@@ -11,7 +11,12 @@ AERIAL_DETAILS = {
     "N9": (104, ["row of rooftop mechanical units", "fan grilles and supporting curb"]),
     "S9": (
         24,
-        ["photovoltaic modules on the round roof", "curved parapet", "access shelter"],
+        [
+            "photovoltaic modules on the round roof",
+            "curved parapet",
+            "access shelter",
+            "two raised metal cylinders and exposed pipework",
+        ],
     ),
     "N12": (105, ["two photovoltaic banks", "framed modules and separation aisle"]),
     "N13": (105, ["green paneled roof infill behind the white trellis"]),
@@ -75,10 +80,23 @@ def fibo_units(roof, height, surfaces, solid):
         x = 1.2 + index * 2.47
         unit = local_rect(frame, x, 0.56, x + 1.76, 2.22)
         solid(surfaces["roof-unit"], unit, height + 0.24, height + 1.10)
+        for row in range(6):
+            z = height + 0.35 + row * 0.10
+            for edge in (0.56, 2.22):
+                blade = local_rect(
+                    frame, x + 0.10, edge - 0.035, x + 1.66, edge + 0.035
+                )
+                solid(surfaces["roof-grille"], blade, z, z + 0.043)
         for offset in (0.45, 1.31):
             e, n = frame(x + offset, 1.38)
             grille = Point(e, n).buffer(0.33, quad_segs=5)
             solid(surfaces["roof-grille"], grille, height + 1.10, height + 1.13)
+            solid(
+                surfaces["roof-bar"],
+                Point(e, n).buffer(0.09, quad_segs=4),
+                height + 1.15,
+                height + 1.18,
+            )
             for bar in range(-2, 3):
                 dx = bar * 0.093
                 span = (0.30**2 - dx**2) ** 0.5

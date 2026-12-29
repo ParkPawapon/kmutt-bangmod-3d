@@ -145,7 +145,7 @@ class Glb:
             data, 5120, "VEC3", 34962, len(values), stride=4, normalized=True
         )
 
-    def texture(self, material, name, png):
+    def image_texture(self, name, png):
         if name not in self.tiles:
             self.bin.extend(bytes(-len(self.bin) % 4))
             view = self.append(
@@ -157,8 +157,11 @@ class Glb:
                 "images", {"name": name, "bufferView": view, "mimeType": "image/png"}
             )
             self.tiles[name] = self.append("textures", {"source": image})
+        return self.tiles[name]
+
+    def texture(self, material, name, png):
         self.doc["materials"][material]["pbrMetallicRoughness"]["baseColorTexture"] = {
-            "index": self.tiles[name]
+            "index": self.image_texture(name, png)
         }
 
     def lettering(self, png):
@@ -201,6 +204,18 @@ class Glb:
                     raise ValueError("A smoothed surface requires authored normals")
         else:
             attributes["NORMAL"] = self.normals(surface.normals)
+        if "normalTexture" in self.doc["materials"][material]:
+            from material_maps import tangent
+
+            if derive_flat_normals or uvs is None or not self.compact_normals:
+                raise ValueError("Expected textured master with authored normals")
+            basis = b"".join(
+                pack("<4b", *(round(v * 127) for v in tangent(n)))
+                for n in surface.normals
+            )
+            attributes["TANGENT"] = self.accessor(
+                basis, 5120, "VEC4", 34962, len(surface.normals), normalized=True
+            )
         result = {
             "attributes": attributes,
             "indices": self.accessor(indices, component, "SCALAR", 34963, count),

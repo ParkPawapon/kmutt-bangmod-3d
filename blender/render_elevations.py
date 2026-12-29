@@ -40,7 +40,14 @@ def main():
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", choices=("OPTIX", "CUDA", "CPU"), default="CPU")
+    parser.add_argument(
+        "--optix-denoise",
+        action="store_true",
+        help="Denoise the full 5760 by 5250 sheet on the GPU. Requires --device OPTIX and enough free video memory.",
+    )
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    if args.optix_denoise and args.device != "OPTIX":
+        parser.error("--optix-denoise requires --device OPTIX")
     args.output.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(args.model.resolve()))
@@ -67,6 +74,8 @@ def main():
 
     rows = ceil(len(records) / COLUMNS)
     configure_cycles(scene, args.device, True)
+    if args.optix_denoise:
+        scene.cycles.denoiser = "OPTIX"
     scene.render.resolution_x = COLUMNS * CELL_WIDTH
     scene.render.resolution_y = rows * CELL_HEIGHT
     scene.view_settings.exposure = 0.15

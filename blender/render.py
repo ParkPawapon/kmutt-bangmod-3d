@@ -95,6 +95,9 @@ def texture_surfaces():
         )
         if shader is None:
             continue
+        if material.name.startswith("Vision glass #"):
+            street_glass(material.node_tree, shader)
+            continue
         if material.name.startswith(("Glazing #", "Glazed spandrel #")):
             glass_finish(material.node_tree, shader)
             continue
@@ -120,6 +123,9 @@ def texture_surfaces():
         bump.inputs["Distance"].default_value = depth
         links.new(coords.outputs["Object"], noise.inputs["Vector"])
         links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        previous = shader.inputs["Normal"].links
+        if previous:
+            links.new(previous[0].from_socket, bump.inputs["Normal"])
         links.new(bump.outputs["Normal"], shader.inputs["Normal"])
         if material.name.startswith(
             (
@@ -154,13 +160,43 @@ def texture_surfaces():
             links.new(variation.outputs["Color"], shader.inputs["Base Color"])
 
 
+def street_glass(tree, shader):
+    """Mix rays from the actual scene with a tinted view into each window bay."""
+    nodes, links = tree.nodes, tree.links
+    output = next(
+        n for n in nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output
+    )
+    fresnel = nodes.new("ShaderNodeFresnel")
+    fresnel.inputs["IOR"].default_value = 1.67
+    clear = nodes.new("ShaderNodeBsdfTransparent")
+    clear.inputs["Color"].default_value = (0.86, 0.94, 0.965, 1)
+    reflection = nodes.new("ShaderNodeBsdfAnisotropic")
+    reflection.inputs["Roughness"].default_value = 0.065
+    mix = nodes.new("ShaderNodeMixShader")
+    for node, location in (
+        (fresnel, (-400, 320)),
+        (clear, (-400, 110)),
+        (reflection, (-400, -80)),
+        (mix, (-100, 180)),
+        (output, (180, 180)),
+    ):
+        node.location = location
+    links.new(fresnel.outputs[0], mix.inputs[0])
+    links.new(clear.outputs[0], mix.inputs[1])
+    links.new(reflection.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], output.inputs["Surface"])
+    nodes.remove(shader)
+
+
 def glass_finish(tree, shader):
-    """Subtle reflectance variation on modeled glazing without image textures."""
+    """Retain glTF roughness maps and tune the backing layer for Cycles."""
     nodes, links = tree.nodes, tree.links
     shader.inputs["IOR"].default_value = 1.52
     shader.inputs["Metallic"].default_value = 0.31
-    shader.inputs["Coat Weight"].default_value = 0.55
+    shader.inputs["Coat Weight"].default_value = 0.38
     shader.inputs["Coat Roughness"].default_value = 0.16
+    if shader.inputs["Roughness"].is_linked:
+        return
     coords = nodes.new("ShaderNodeTexCoord")
     noise = nodes.new("ShaderNodeTexNoise")
     noise.inputs["Scale"].default_value = 0.31
@@ -318,6 +354,8 @@ def main():
     scene["sourceGlbSha256"] = hashlib.sha256(args.model.read_bytes()).hexdigest()
     configure_cycles(scene, args.device, args.preview)
     if args.gallery:
+        if args.device == "OPTIX":
+            scene.cycles.denoiser = "OPTIX"
         scene.cycles.samples = 20
         scene.cycles.adaptive_threshold = 0.045
         scene.cycles.adaptive_min_samples = 4

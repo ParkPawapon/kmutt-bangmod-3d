@@ -95,7 +95,19 @@ Figure 2 shows fixed solar arrays. The model keeps the panels and supports insid
 - The S9 massing combines a common base, two round volumes and a taller straight wing. [Plan](https://bgm.kmutt.ac.th/MapNavi/MAPNAVI.html) · [S9](https://bgm.kmutt.ac.th/MapNavi/S9.html)
 - The screens at S15 flank the entrance. The S2 parking wing has metal slats. The N13 and S10 screens follow their visible spacing. [S15](https://bgm.kmutt.ac.th/MapNavi/S15.html) · [S2](https://bgm.kmutt.ac.th/MapNavi/S2.html) · [N13](https://bgm.kmutt.ac.th/MapNavi/N13.html) · [S10](https://bgm.kmutt.ac.th/MapNavi/S10.html)
 
-The detailed GLB includes 43 signs on 33 building objects. Each node’s `signage` field records the transcription and the source. The lettering uses Outfit and Noto Sans Thai. Sizes and placement are approximate. N13, S1, S2 parking, the three- and eight-storey S4 wings and S12 still lack reliable sign evidence. [Directory](https://bgm.kmutt.ac.th/MapNavi/MAPNAVI.html) · [Tour](https://www.kmutt.ac.th/virtual/bangmod/)
+### Lettering and materials
+
+The detailed and web GLBs include 51 signs across 36 building objects. Each building’s `signage` field pairs the transcription with a photograph or a source page. The lettering uses Outfit and Noto Sans Thai. The signs on the S2 parking building and the three- and eight-storey wings of S4 could not be read reliably in the available views. Those three objects have no lettering.
+
+- The [N10 library](https://bgm.kmutt.ac.th/MapNavi/N10.html) has a code above the entrance. The [N13 photograph](https://bgm.kmutt.ac.th/MapNavi/N13.html) shows the code at the top of the steel screen. The mount heights and brackets are estimates.
+- The high corner codes are visible in the photographs of [S1](https://bgm.kmutt.ac.th/MapNavi/S1.html), [S8](https://bgm.kmutt.ac.th/MapNavi/S8.html) and [S12](https://bgm.kmutt.ac.th/MapNavi/S12.html). The S6 roofline appears in the distance from [camera 24](https://www.kmutt.ac.th/virtual/bangmod/#media-index=24).
+- The S9 code follows the [round wall](https://bgm.kmutt.ac.th/MapNavi/S9.html). The school’s [walkway photograph](https://seem.kmutt.ac.th/wp-content/uploads/2026/02/s9-1.png) shows its Thai and English name. The angle and height of each inscription are approximate.
+
+### Roof equipment and window depth
+
+The bank of housings at N9 follows [camera 104](https://www.kmutt.ac.th/virtual/bangmod/#media-index=104). The fan centres, intake blades and fastenings are modeled interpretations. [Camera 24](https://www.kmutt.ac.th/virtual/bangmod/#media-index=24) shows two raised metal vessels near the S9 parapet, beside the array. The vessels, stands and visible pipe runs are modeled to scale by eye. The contents and connections are unknown.
+
+Surface maps are generated locally. Runoff, fading, tile joints and brushed metal suggest how the finishes respond to light. They do not document damage. Door hardware, stair rails, low window linings and shades use approximate dimensions. The shallower openings and upper floors use a shaded backing pattern. The two service buildings and the open S2 car park have no window boxes.
 
 ## Camera notes
 

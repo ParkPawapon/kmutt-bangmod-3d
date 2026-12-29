@@ -22,6 +22,16 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 | Sketch a site layout | [Massing GLB](models/kmutt-bangmod.glb) | Simple building volumes and grounds in 197 KiB |
 | Look up a building | [CSV](data/kmutt-bangmod.csv) · [GeoJSON](data/kmutt-bangmod.geojson) | Names, footprints, estimated heights and their sources |
 
+## Materials at street level
+
+| S3 entrance | S4 windows | S9 research terrace |
+| --- | --- | --- |
+| ![Handrails, door pulls and canopy underside](previews/studies/s3-entry.webp) | ![Recessed panes on the red engineering wing](previews/studies/s4-windows.webp) | ![Panel frames and the two vessels behind the parapet](previews/studies/research-deck.webp) |
+
+Open the daylight scene in Cycles and move the camera past a ground-floor window. The front pane reflects the sky, trees and buildings in the scene. The lining and shade sit behind it, so they shift in the frame as you move. These shallow bays suggest depth. They do not describe the rooms inside.
+
+The detailed and web GLBs share 37 embedded images, including ten pairs of normal and metallic–roughness maps. A GLB viewer needs an environment light for sky reflections. Reflections of neighbouring geometry depend on the renderer. See [the gallery](previews/README.md) for close-ups and [the exterior notes](references/EXTERIOR-REFERENCES.md) for the evidence behind them.
+
 ## Compare a building with the photographs
 
 After downloading and extracting the project, open [field-guide.html](references/field-guide.html) in a browser. Pick an ID to see the four elevations and the roof together. The model views work offline. The links beneath them open university photographs and panoramas. Each entry identifies a view that would help with the next revision.

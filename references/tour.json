@@ -615,6 +615,7 @@
       "featureId": "S6",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S6.html",
       "contextCameras": [
+        24,
         102,
         103,
         104,

@@ -143,7 +143,7 @@ def check_links():
 
 
 def read_scene(path, limit=192 * 1024 * 1024):
-    # The current scene expands to about 84 MiB. Bound the decoder window
+    # The two scenes expand to about 126 and 164 MiB each. Bound the decoder window
     # and the total size, including concatenated frames.
     options = {zstd.DecompressionParameter.window_log_max: 26}
     with zstd.open(path, "rb", options=options) as stream:
@@ -178,7 +178,7 @@ def check_gallery():
     gallery = ROOT / "previews"
     for folder, count, size in [
         (gallery, 19, (3840, 2560)),
-        (gallery / "studies", 6, (2560, 1600)),
+        (gallery / "studies", 12, (2560, 1600)),
         (gallery / "lighting", 1, (3840, 2160)),
         (gallery / "elevations", 5, (5760, 5250)),
     ]:

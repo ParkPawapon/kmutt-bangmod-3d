@@ -6,9 +6,17 @@
 
 The [evening study](../blender/dusk.py) uses simulated window and path lighting. The remaining views are daytime Blender renders. For the main gallery use the filename without its extension as the view name in the [render script](../blender/render.py).
 
+## Close-ups
+
+| S3 entrance | N7 entrance | N10 library |
+| --- | --- | --- |
+| ![Handrails at the steps and metal channels under the canopy](studies/s3-entry.webp) | ![Science building signs and doors](studies/science-entry.webp) | ![Library lettering above the double doors](studies/library-entry.webp) |
+| **S4 windows** | **N9 mechanical housings** | **S9 research terrace** |
+| ![Weathering, blinds and recessed glazing](studies/s4-windows.webp) | ![Roof units and fan grilles](studies/fibo-housings.webp) | ![Raised vessels beside the solar array](studies/research-deck.webp) |
+
 ## Exterior studies
 
-These six cameras use [render_studies.py](../blender/render_studies.py). Open the local [field guide](../references/field-guide.html) to check individual buildings against the source links.
+The twelve study cameras use [render_studies.py](../blender/render_studies.py). Open the local [field guide](../references/field-guide.html) to check individual buildings against the source links.
 
 | Learning Garden | Office of the President | LX terraces |
 | --- | --- | --- |

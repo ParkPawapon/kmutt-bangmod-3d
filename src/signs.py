@@ -4,6 +4,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from io import BytesIO
+from math import atan2, cos, pi, sin
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, features
@@ -32,6 +33,7 @@ class Sign:
     pole: bool = False
     source: str | None = None
     roof: bool = False
+    arc: float | None = None
 
 
 ORANGE = "ad420e"
@@ -43,12 +45,21 @@ WHITE = "f4f0df"
 SIGNS = {
     "N1": (Sign(("N1",), "N2", 1.55, 0.65, 4.5, 0.72),),
     "N2": (
-        Sign(("สำนักงานอธิการบดี", "OFFICE OF THE PRESIDENT"), None, 6.4, 0.97, 7.3, 0.71),
+        Sign(
+            ("สำนักงานอธิการบดี", "OFFICE OF THE PRESIDENT"),
+            None,
+            6.4,
+            0.97,
+            7.3,
+            0.71,
+            0.32,
+            backing=WHITE,
+        ),
     ),
-    "N3": (Sign(("N3",), "N2", 1.75, 0.72, 10.35, 0.82),),
-    "N4": (Sign(("N4",), "N2", 1.8, 0.72, 13.75, 0.82),),
+    "N3": (Sign(("N3",), "N2", 1.75, 0.72, 10.35, 0.82, 0.48, backing=WHITE),),
+    "N4": (Sign(("N4",), "N2", 1.8, 0.72, 13.75, 0.82, 0.62, backing=WHITE),),
     "N5": (
-        Sign(("N5",), "N6", 1.35, 0.52, 3.35, 0.58, backing=YELLOW),
+        Sign(("N5",), "N6", 1.35, 0.52, 3.35, 0.58, 1.34, backing=YELLOW),
         Sign(
             (
                 "ศูนย์เครื่องมือวิทยาศาสตร์เพื่อมาตรฐานและอุตสาหกรรม",
@@ -65,7 +76,16 @@ SIGNS = {
         ),
     ),
     "N6": (
-        Sign(("ภาควิชาจุลชีววิทยา",), "N7", 3.9, 0.60, 3.12, ink=WHITE, backing="423329"),
+        Sign(
+            ("ภาควิชาจุลชีววิทยา",),
+            "N7",
+            3.9,
+            0.60,
+            3.12,
+            offset=0.31,
+            ink=WHITE,
+            backing="423329",
+        ),
     ),
     "N7": (
         Sign(
@@ -74,6 +94,8 @@ SIGNS = {
             7.5,
             1.16,
             6.48,
+            offset=0.32,
+            backing=WHITE,
         ),
         Sign(
             ("สำนักงานคณบดี คณะวิทยาศาสตร์", "OFFICE OF THE DEAN FACULTY OF SCIENCE"),
@@ -81,15 +103,32 @@ SIGNS = {
             5.5,
             0.84,
             3.30,
+            offset=1.49,
             backing="d6bf6c",
         ),
     ),
     "N8": (Sign(("N8",), None, 1.30, 0.62, 2.68, 0.82, backing=YELLOW),),
     "N9": (Sign(("FIBO",), None, 4.6, 1.30, 28.20, 0.70, 0.94, ink="ac4827"),),
     "N10": (
-        Sign(("สำนัก", "หอสมุด"), None, 5.8, 1.32, 5.15),
-        Sign(("LIBRARY",), None, 2.8, 0.48, 3.70),
+        Sign(("N10",), None, 1.92, 0.76, 10.24, 0.405, 0.115),
+        Sign(("สำนักหอสมุด",), None, 5.8, 0.93, 5.13, offset=0.08),
+        Sign(("LIBRARY",), None, 2.8, 0.48, 4.31, offset=0.08),
     ),
+    "N13": (Sign(("N13",), None, 2.2, 0.83, 8.20, 0.165),),
+    "S1": (
+        Sign(
+            ("S1",),
+            "learning-garden",
+            1.75,
+            0.83,
+            7.53,
+            0.90,
+            0.40,
+            backing=WHITE,
+            ink="a64b50",
+        ),
+    ),
+    "S12": (Sign(("S12",), "S15", 2.36, 1.05, 35.62, 0.12, 0.68, backing=WHITE),),
     "N11": (
         Sign(
             ("คณะเทคโนโลยีสารสนเทศ", "School of Information Technology"),
@@ -101,10 +140,10 @@ SIGNS = {
             ink="656b62",
             source="https://www.kmutt.ac.th/virtual/bangmod/#media-index=16",
         ),
-        Sign(("N11",), None, 1.8, 0.73, 17.55, 0.24),
+        Sign(("N11",), None, 1.8, 0.73, 17.55, 0.24, 0.38, backing=WHITE),
     ),
     "N12": (Sign(("N12",), "N15", 2.1, 0.96, 20.5, 0.26),),
-    "N14": (Sign(("N14",), "N15", 1.6, 0.75, 3.9, 0.23),),
+    "N14": (Sign(("N14",), "N15", 1.6, 0.75, 3.9, 0.23, 0.25, backing=WHITE),),
     "N15": (
         Sign(("N15",), None, 2.0, 0.90, 31.25, 0.87),
         Sign(
@@ -113,6 +152,7 @@ SIGNS = {
             7.2,
             1.02,
             3.36,
+            offset=1.80,
             ink="303738",
             backing="dddcd4",
         ),
@@ -130,7 +170,7 @@ SIGNS = {
             source="https://commons.wikimedia.org/wiki/File:KMUTT_Bangmod_6.jpg",
         ),
     ),
-    "N17": (Sign(("N17",), "N19", 1.52, 0.65, 3.67, 0.30, backing=YELLOW),),
+    "N17": (Sign(("N17",), "N19", 1.52, 0.65, 3.67, 0.30, 1.4, backing=YELLOW),),
     "N18": (Sign(("N18",), "learning-garden", 1.5, 0.65, 2.92, 0.43, backing=YELLOW),),
     "N19": (
         Sign(("GMI+",), None, 2.8, 1.20, 5.75, 0.27, ink="274677"),
@@ -144,6 +184,8 @@ SIGNS = {
             1.15,
             5.68,
             0.54,
+            0.59,
+            backing=WHITE,
         ),
     ),
     "N20": (Sign(("N20",), None, 1.65, 0.63, 5.75, 0.26, backing=YELLOW),),
@@ -157,18 +199,50 @@ SIGNS = {
             7.6,
             0.74,
             5.08,
+            offset=0.47,
             ink="2b5750",
             backing="d8e0db",
         ),
-        Sign(("S3",), None, 1.35, 0.60, 3.05, 0.22, ink=WHITE, backing=ORANGE),
+        Sign(("S3",), None, 1.35, 0.60, 3.05, 0.22, 0.47, ink=WHITE, backing=ORANGE),
     ),
     "S5": (Sign(("S", "5"), "S6", 0.65, 1.05, 2.42, 0.76, 1.10, WHITE, ORANGE, True),),
-    "S6": (Sign(("S", "6"), "S5", 0.65, 1.05, 2.42, 0.24, 1.10, WHITE, ORANGE, True),),
+    "S6": (
+        Sign(
+            ("S6",),
+            "S9",
+            2.4,
+            1,
+            34.78,
+            0.18,
+            0.80,
+            backing=WHITE,
+            ink="a64b50",
+            source="https://www.kmutt.ac.th/virtual/bangmod/#media-index=24",
+        ),
+        Sign(("S", "6"), "S5", 0.65, 1.05, 2.42, 0.24, 1.10, WHITE, ORANGE, True),
+    ),
     "S7": (Sign(("S7",), "S5", 0.9, 0.48, 3.40, 0.24, 0.61, WHITE, ORANGE),),
     "S8": (
+        Sign(("S8",), (85, -274), 1.62, 0.78, 18.56, 0.12, 0.14),
         Sign(("S8",), (85, -274), 1.08, 0.49, 2.45, 0.30, 1.20, WHITE, ORANGE, True),
     ),
-    "S9": (Sign(("S9",), None, 1.5, 0.62, 3.72, 0.56, ink=WHITE, backing=ORANGE),),
+    "S9": (
+        Sign(("S9",), None, 1.56, 0.70, 20.97, arc=-0.15),
+        Sign(
+            (
+                "คณะพลังงานสิ่งแวดล้อมและวัสดุ",
+                "SCHOOL OF ENERGY",
+                "ENVIRONMENT AND MATERIALS",
+            ),
+            None,
+            4.86,
+            1.78,
+            14.28,
+            arc=-0.43,
+            source="https://seem.kmutt.ac.th/wp-content/uploads/2026/02/s9-1.png",
+        ),
+        Sign(("S9",), None, 1.5, 0.62, 3.72, 0.56, 0.96, ink=WHITE, backing=ORANGE),
+    ),
     "S10": (Sign(("S10",), "learning-garden", 2.65, 0.98, 3.15, 0.75, 0.24, "a43f2d"),),
     "S4-11-floors": (
         Sign(
@@ -195,7 +269,7 @@ SIGNS = {
     "S11": (Sign(("S11",), "S15", 2.1, 0.92, 33.80, 0.75),),
     "S13": (Sign(("S13",), "sports-field", 2.3, 1.02, 26.25, 0.75),),
     "S14": (
-        Sign(("S14",), None, 1.15, 0.60, 3.65, 0.26, backing=ORANGE, ink=WHITE),
+        Sign(("S14",), None, 1.15, 0.60, 3.65, 0.26, 0.53, backing=ORANGE, ink=WHITE),
         Sign(
             ("KMUTT",),
             S14_SIGN_CENTER,
@@ -323,6 +397,36 @@ def sign_post(edge, center, offset):
     return edge.band(center - 0.044, center + 0.044, offset - 0.077, offset - 0.003)
 
 
+def curved_letters(sign, outline, target, region):
+    """Wrap S9 lettering over the circular chords, clear of the recessed strip."""
+    cx, cy = outline.centroid.coords[0]
+    radius = (outline.bounds[2] - cx) + 0.023
+    direction = atan2(target.y - cy, target.x - cx) + sign.arc
+    u1, v1, u2, v2 = region
+    output, uvs = Surface(), []
+    for i in range(12):
+        points = []
+        for t in (i / 12, (i + 1) / 12):
+            angle = direction + (t - 0.5) * sign.width / radius
+            points.append((cx + radius * cos(angle), cy + radius * sin(angle)))
+        wall = Wall(*points)
+        letters = Surface()
+        wall.panel(
+            letters,
+            0,
+            wall.length,
+            sign.center - sign.height / 2,
+            sign.center + sign.height / 2,
+        )
+        a, b = (u1 + (u2 - u1) * t / 12 for t in (i, i + 1))
+        base = len(output.positions)
+        output.positions.extend(letters.positions)
+        output.normals.extend(letters.normals)
+        output.indices.extend(base + j for j in letters.indices)
+        uvs.extend(((a, v2), (b, v2), (b, v1), (a, v1)))
+    return output, uvs
+
+
 def building_signs(
     glb,
     id_,
@@ -334,10 +438,25 @@ def building_signs(
     exterior,
     ground,
     atlas,
+    *,
+    round_wall=None,
 ):
     material, regions = atlas
     boards, labels, evidence = {}, [], []
     for sign in SIGNS.get(id_, ()):
+        if sign.arc is not None:
+            if id_ != "S9" or round_wall is None:
+                raise ValueError("Circular signage requires the S9 research wing")
+            patch, uvs = curved_letters(sign, round_wall, frontage, regions[sign])
+            labels.append(glb.primitive(patch, material, uvs=uvs))
+            evidence.append(
+                {
+                    "lines": sign.lines,
+                    "source": sign.source or f"{ATLAS}{code}.html",
+                    "placement": "round wing",
+                }
+            )
+            continue
         if sign.roof:
             if id_ != "S14":
                 raise ValueError("No reviewed roof projection for this sign")
@@ -385,12 +504,40 @@ def building_signs(
             ),
             None,
         )
+        if id_ == "N13":
+            # The trellis rail at 66% of the rib sweep is inside the roof edge.
+            offset = -0.13 - 2.30 * (1 - cos(0.66 * pi / 2)) + 0.028
+            if not footprint.covers(
+                edge.band(left, right, offset - 0.04, offset + 0.01)
+            ):
+                raise ValueError("N13 lettering misses the roof screen")
+            for base in (left + 0.13, right - 0.13):
+                edge.bar(
+                    boards.setdefault(WHITE, Surface()),
+                    base - 0.018,
+                    base + 0.018,
+                    7.96,
+                    top,
+                    offset - 0.04,
+                    offset,
+                )
         if offset is None:
             raise ValueError(f"{id_}: Sign position overlaps adjacent geometry")
         if sign.backing:
             board = boards.setdefault(sign.backing, Surface())
             plate = edge.band(left, right, offset - 0.065, offset)
             solid(board, plate, bottom, top)
+            if not sign.pole and offset > 0.10:
+                for mount in (center - half * 0.70, center + half * 0.70):
+                    edge.bar(
+                        boards.setdefault("757b78", Surface()),
+                        mount - 0.035,
+                        mount + 0.035,
+                        sign.center - 0.046,
+                        sign.center + 0.046,
+                        0,
+                        offset - 0.065,
+                    )
             if sign.pole:
                 solid(
                     boards.setdefault("757b78", Surface()),

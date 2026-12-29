@@ -13,6 +13,12 @@ from render import closeup, configure_cycles
 # Target, camera position, focal length, sky rotation. These are presentation
 # angles in the local model, not calibrated matches to camera positions on site.
 VIEWS = {
+    "science-entry": ((133.5, 180.3, 3.55), (146.2, 176.9, 1.7), 31, 1.94),
+    "research-deck": ((-16.45, -283.9, 22.18), (-13.5, -290.25, 25.9), 43, 1.45),
+    "fibo-housings": ((27.5, 334, 29.5), (17, 335.8, 35), 41, 2.74),
+    "s4-windows": ((96.6, -142.4, 5.5), (92.5, -147.8, 3.8), 32, 3.2),
+    "library-entry": ((10.35, 102.6, 3.0), (4.1, 93.3, 1.65), 34, 3.82),
+    "s3-entry": ((137.2, -144.8, 2.1), (130.9, -144.3, 1.1), 37, 5.77),
     "president": ((121, 44, 19), (154, -25, 55), 33, 2.48),
     "garden": ((79, -111, 12), (60, -49, 17), 29, 0.65),
     "residences": ((85, -264, 18), (27, -355, 50), 32, 3.75),
@@ -33,6 +39,8 @@ def main():
     scene = bpy.context.scene
     sky = next(n for n in scene.world.node_tree.nodes if n.type == "TEX_SKY")
     configure_cycles(scene, args.device, True)
+    if args.device == "OPTIX":
+        scene.cycles.denoiser = "OPTIX"
     scene.cycles.samples = 5 if args.preview else 32
     scene.cycles.adaptive_threshold = 0.034
     scene.cycles.max_bounces = 5
