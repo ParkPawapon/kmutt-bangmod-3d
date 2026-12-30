@@ -1,11 +1,11 @@
 """Deterministic, tiled surface relief and linear glTF roughness maps."""
 
 from functools import lru_cache
-from io import BytesIO
 from math import hypot
 
 import numpy as np
-from PIL import Image
+
+from raster import png as encode_png
 
 # Horizontal/vertical pattern spacing is set in finishes.SUBSTRATES.
 # All dimensions are visual estimates. Colours and roughness are artistic choices.
@@ -39,9 +39,7 @@ def grain(rng, size, width, height):
 
 def png(values):
     pixels = np.clip(np.rint(values * 255), 0, 255).astype("uint8")
-    output = BytesIO()
-    Image.fromarray(pixels).save(output, format="PNG")
-    return output.getvalue()
+    return encode_png(pixels)
 
 
 def weather(rng, n):

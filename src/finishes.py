@@ -1,15 +1,14 @@
-"""Repeatable glTF materials in metres. All texels are synthesized locally."""
+"""Repeatable glTF materials with a locally authored foliage mask."""
 
 from functools import lru_cache
-from io import BytesIO
-from math import cos, hypot, pi, sin
-from random import Random
+from math import hypot, pi
+from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
 
 from geometry import Surface
 from material_maps import bind_maps, grain, weather
+from raster import decode, png, read_image
 
 # One texture per substrate, shared across paint colours. Repeat size is in metres.
 SUBSTRATES = {
@@ -106,112 +105,62 @@ def pane_sheet():
     return val * np.where(jamb, 1, 0.84)
 
 
-def leaf_spray():
-    # A branched, alpha-tested spray. The mask cuts out real gaps between leaflets.
-    rng = Random(422)
-    image = Image.new("RGBA", (512, 512), (128, 164, 77, 0))
-    d = ImageDraw.Draw(image)
-
-    def shoot(x, y, angle, length, level):
-        end = (x + cos(angle) * length, y + sin(angle) * length)
-        d.line([(x, y), end], fill=(101, 91, 47, 255), width=level + 1)
-        for i in range(1, 8):
-            a = angle + (-1) ** i * rng.uniform(0.42, 1.1)
-            t = i / 8
-            px = x + t * (end[0] - x)
-            py = y + t * (end[1] - y)
-            if level:
-                shoot(px, py, a, length * rng.uniform(0.29, 0.48), level - 1)
-            else:
-                size = rng.uniform(13, 30)
-                v = rng.uniform(0.58, 1)
-                pts = [
-                    (
-                        px + size * (p * cos(a) - q * sin(a)),
-                        py + size * (p * sin(a) + q * cos(a)),
-                    )
-                    for p, q in [
-                        (0, 0),
-                        (0.32, 0.23),
-                        (0.69, 0.19),
-                        (1, 0),
-                        (0.64, -0.22),
-                        (0.28, -0.2),
-                    ]
-                ]
-                d.polygon(pts, fill=(int(154 * v), int(184 * v), int(86 * v), 255))
-                d.polygon(
-                    [pts[i] for i in (0, 1, 2, 3)],
-                    fill=(int(177 * v), int(203 * v), int(103 * v), 255),
-                )
-
-    for angle in (-1.91, -1.54, -1.22):
-        shoot(256, 506, angle, rng.uniform(315, 375), 2)
-    return image
-
-
 @lru_cache(None)
 def tile(kind):
     if kind == "leaf":
-        image = leaf_spray()
-    else:
-        n = 512 if kind in ("plaza", "pavers", "glass", "roof") else 256
-        y, x = (np.indices((n, n)) + 0.5) / n
-        rng = np.random.default_rng(618)
+        cutout = read_image(Path(__file__).with_name("leaf.png"))
+        decode(cutout, "PNG", (512, 512))
+        return cutout
 
-        def noise(w, h=None):
-            return grain(rng, n, w, h or w)
+    n = 512 if kind in ("plaza", "pavers", "glass", "roof") else 256
+    y, x = (np.indices((n, n)) + 0.5) / n
+    rng = np.random.default_rng(618)
 
-        v = 0.92 + 0.032 * noise(5) + 0.021 * noise(19) + 0.03 * noise(n)
-        if kind in ("plaza", "pavers", "roof", "tile"):
-            nx, ny = {
-                "plaza": (8, 8),
-                "pavers": (8, 12),
-                "roof": (6, 3),
-                "tile": (6, 6),
-            }[kind]
-            u = x * nx + (0.5 * ((y * ny).astype(int) % 2) if kind == "pavers" else 0)
-            v += rng.uniform(-0.05, 0.045, (ny, nx))[
-                (y * ny).astype(int), u.astype(int) % nx
-            ]
-            grout = np.minimum(
-                abs((u + 0.5) % 1 - 0.5) / nx, abs((y * ny + 0.5) % 1 - 0.5) / ny
-            )
-            v *= 1 - 0.29 * np.clip((0.0028 - grout) * 550, 0, 1)
-            if kind == "roof":
-                v -= 0.13 * np.maximum(0, noise(12, 3))
-                v -= 0.085 * np.clip(noise(9, 7) + 0.3 * noise(28), 0, 1)
-        elif kind == "glass":
-            v = pane_sheet()
-        elif kind == "stucco":
-            v += 0.038 * noise(95, 5) + 0.018 * noise(186, 19)
-            v += weather(rng, n)
-        elif kind == "stone":
-            v += 0.8 * weather(rng, n) + 0.03 * noise(21, 46)
-            v -= 0.045 * (np.abs((x * 4) % 1 - 0.5) < 0.019)
-        elif kind in ("alloy", "steel"):
-            v = (
-                0.955
-                + 0.016 * noise(5, 188)
-                + 0.014 * noise(8, 4)
-                + 0.24 * weather(rng, n)
-            )
-        elif kind in ("grass", "pitch"):
-            v += 0.14 * noise(113) + 0.097 * noise(23) + 0.07 * noise(7)
-            if kind == "pitch":
-                v -= 0.09 * (x < 0.5)
-        elif kind == "asphalt":
-            v += 0.11 * noise(172) + 0.037 * noise(29)
-        elif kind == "timber":
-            v += 0.11 * noise(90, 4) + 0.06 * noise(34, 2)
-        elif kind == "metal":
-            v += 0.06 * np.cos(2 * pi * 32 * y)
-        elif kind == "water":
-            v += 0.10 * noise(33, 95) + 0.06 * noise(8, 22)
-        image = Image.fromarray(np.clip(np.rint(v * 255), 0, 255).astype("uint8"))
-    stream = BytesIO()
-    image.save(stream, format="PNG")
-    return stream.getvalue()
+    def noise(w, h=None):
+        return grain(rng, n, w, h or w)
+
+    v = 0.92 + 0.032 * noise(5) + 0.021 * noise(19) + 0.03 * noise(n)
+    if kind in ("plaza", "pavers", "roof", "tile"):
+        nx, ny = {
+            "plaza": (8, 8),
+            "pavers": (8, 12),
+            "roof": (6, 3),
+            "tile": (6, 6),
+        }[kind]
+        u = x * nx + (0.5 * ((y * ny).astype(int) % 2) if kind == "pavers" else 0)
+        v += rng.uniform(-0.05, 0.045, (ny, nx))[
+            (y * ny).astype(int), u.astype(int) % nx
+        ]
+        grout = np.minimum(
+            abs((u + 0.5) % 1 - 0.5) / nx, abs((y * ny + 0.5) % 1 - 0.5) / ny
+        )
+        v *= 1 - 0.29 * np.clip((0.0028 - grout) * 550, 0, 1)
+        if kind == "roof":
+            v -= 0.13 * np.maximum(0, noise(12, 3))
+            v -= 0.085 * np.clip(noise(9, 7) + 0.3 * noise(28), 0, 1)
+    elif kind == "glass":
+        v = pane_sheet()
+    elif kind == "stucco":
+        v += 0.038 * noise(95, 5) + 0.018 * noise(186, 19)
+        v += weather(rng, n)
+    elif kind == "stone":
+        v += 0.8 * weather(rng, n) + 0.03 * noise(21, 46)
+        v -= 0.045 * (np.abs((x * 4) % 1 - 0.5) < 0.019)
+    elif kind in ("alloy", "steel"):
+        v = 0.955 + 0.016 * noise(5, 188) + 0.014 * noise(8, 4) + 0.24 * weather(rng, n)
+    elif kind in ("grass", "pitch"):
+        v += 0.14 * noise(113) + 0.097 * noise(23) + 0.07 * noise(7)
+        if kind == "pitch":
+            v -= 0.09 * (x < 0.5)
+    elif kind == "asphalt":
+        v += 0.11 * noise(172) + 0.037 * noise(29)
+    elif kind == "timber":
+        v += 0.11 * noise(90, 4) + 0.06 * noise(34, 2)
+    elif kind == "metal":
+        v += 0.06 * np.cos(2 * pi * 32 * y)
+    elif kind == "water":
+        v += 0.10 * noise(33, 95) + 0.06 * noise(8, 22)
+    return png(np.clip(np.rint(v * 255), 0, 255).astype("uint8"))
 
 
 def glazing(surface):

@@ -33,6 +33,8 @@ Use 64-bit Python 3.14. From the repository root, create a virtual environment.
 python -m venv .venv
 ```
 
+Use a fresh environment when upgrading from v1.4.0 or earlier. Installing the new requirements alone leaves previously installed packages in place. The current toolchain uses Skia for image processing and HarfBuzz for sign lettering.
+
 Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS or Linux. Install the pinned wheels and run the checks.
 
 ```sh
@@ -71,12 +73,15 @@ The exporter reads the detailed master, removes unused materials and images, and
 The generator uses a [packed lettering sheet](src/sign-atlas.png). Ordinary geometry changes do not require system fonts or text shaping libraries. Changes to sign text, ink, aspect ratio, layout or fonts require a new sheet. Keep the PNG and its [fingerprint](src/sign-atlas.json) together.
 
 ```sh
-python -c "from PIL import features; print(features.check_feature('raqm'))"
 python src/signs.py
 python src/build_detail.py
 ```
 
-The first command must print `True` before regenerating the sheet. Thai lettering requires Pillow with RAQM and FriBidi. The Windows reference setup uses `libfribidi-0.dll` from MSYS2 UCRT64 on PATH.
+The sign editor uses the bundled Outfit and Noto Sans Thai fonts. HarfBuzz places the glyphs, including stacked Thai marks, before Skia draws the atlas. Check the line breaks and ink bounds in the generated PNG before rebuilding the scenes.
+
+## Edit the foliage cutout
+
+The [leaf texture](src/leaf.png) retains the original alpha mask from the v1.4.0 model. To draw a new cutout, edit [the branching pattern](src/leaf.py) and run `python src/leaf.py`. This replaces the PNG. Rasterization at the leaf edges can change. Rebuild the GLBs and Blender scenes after replacing either texture.
 
 ## Check a corner in photographs
 
