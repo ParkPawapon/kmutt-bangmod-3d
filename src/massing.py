@@ -39,6 +39,20 @@ def height_break(id_, footprint):
             "Three-level lower wing interpreted from camera 65/104 photographs. "
             "Metre heights, floor spacing and the lower-wing level count are estimates.",
         )
+    elif id_ == "S15":
+        # The department documents two adjoining buildings. The atlas shows
+        # the lower entrance. V105 gives the relative extent of the upper roof.
+        # Keep the combined outline and leave the field-side frontage low.
+        _west, south, east, north = footprint.bounds
+        upper = box(east - 22.5, south + 3.8, east - 2.3, north - 4.6)
+        result = Massing(
+            3,
+            orient_polygons(upper),
+            "https://chemeng.kmutt.ac.th/wp-content/uploads/2020/04/23259WedFeb2018.pdf#page=73",
+            "Three and five storeys per department record. The eastern roof, "
+            "setbacks and 4.1 m floor spacing are visual estimates using V105. "
+            "The shared outline does not locate the internal boundary.",
+        )
     elif id_ == "S9":
         result = Massing(
             3,

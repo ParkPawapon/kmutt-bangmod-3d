@@ -13,6 +13,8 @@ Only attach photographs you can share. Include the photographer, date, source an
 | Walls, openings, glazing and screens | [facades.py](src/facades.py) · [wall.py](src/wall.py) · [observed_elevations.py](src/observed_elevations.py) |
 | Entrances, signs and structures | [entries.py](src/entries.py) · [entry_fittings.py](src/entry_fittings.py) · [signs.py](src/signs.py) · [exterior_features.py](src/exterior_features.py) |
 | Learning Exchange and roof details | [lx_exterior.py](src/lx_exterior.py) · [roof_studies.py](src/roof_studies.py) · [roof_profiles.py](src/roof_profiles.py) · [aerial_details.py](src/aerial_details.py) · [service_roofs.py](src/service_roofs.py) |
+| Folded edges, entrance steps, low planting and S15 roof sheets | [streetscape.py](src/streetscape.py) · [entries.py](src/entries.py) |
+| Campus-distance meshes and tree batching | [overview.py](src/overview.py) |
 | Trees, courts and path clearances | [site_model.py](src/site_model.py) · [athletics_details.py](src/athletics_details.py) · [site_paths.py](src/site_paths.py) |
 | Sills, roof hardware and entrance framing | [construction.py](src/construction.py) · [wall.py](src/wall.py) |
 | Surface finishes, trees, path lighting and seats | [finishes.py](src/finishes.py) · [material_maps.py](src/material_maps.py) · [planting.py](src/planting.py) · [site_details.py](src/site_details.py) |
@@ -40,15 +42,18 @@ python check.py
 
 The checks rebuild the exports in memory, compare them byte for byte and check the geometry, photo credits and references. They run offline after installation. Windows x64 is the reference platform. Native geometry libraries on other platforms can produce slightly different binary output.
 
-After changing source files, run the following commands. The first two overwrite the generated GLBs, CSV and building catalog.
+After changing source files, run the following commands. These commands regenerate the campus exports and the field guide, then check both.
 
 ```sh
 python src/build.py
 python src/build_detail.py
+python src/fieldwork.py
+python src/view_guide.py
+python -m unittest discover -s tests
 python check.py
 ```
 
-The detailed and web GLBs use `KHR_mesh_quantization`. Decoded web positions must stay within 2 mm of the corresponding detailed model vertices. That figure measures compression error only. Physical dimensions still need a survey.
+The detailed, overview and web GLBs use `KHR_mesh_quantization`. Decoded web positions must stay within 2 mm of the corresponding detailed model vertices. That figure measures compression error only. Physical dimensions still need a survey.
 
 ## Export individual buildings
 
@@ -73,11 +78,30 @@ python src/build_detail.py
 
 The first command must print `True` before regenerating the sheet. Thai lettering requires Pillow with RAQM and FriBidi. The Windows reference setup uses `libfribidi-0.dll` from MSYS2 UCRT64 on PATH.
 
+## Check a corner in photographs
+
+Choose one visible point such as the end of a parapet. Record the same point in at least two calibrated images with useful parallax. Keep a third camera out of the fit to check the result. Use [the test fixture](tests/test_photo_control.py) only for the JSON structure. Its imaginary cameras are unrelated to any campus building.
+
+```sh
+python src/photo_control.py dist/corner.json --max-pixels 2
+```
+
+Give the record a campus `featureId`, a `fit` list of observations and a single independent `check` observation. Optionally supply `modelENUmetres` for the corresponding point on the model. Each observation contains the following fields.
+
+| Key | Value |
+| --- | --- |
+| `image` | Unique image identifier |
+| `imageSize` | Width and height in pixels |
+| `pixel` | Undistorted image coordinates [u, v] from the top left, v increasing downwards |
+| `projection` | Three rows of four numbers, the positive-depth pinhole matrix K[R\|t] from local east, grid north, up in metres to the image |
+
+The [coordinate guide](data/README.md#coordinates) defines the origin. Obtain the camera calibration and scale independently. The proposed path positions have no calibration. The tool fits the point by least squares on the viewing rays and projects it into each image. It rejects duplicate views, small ray separation, negative depth or excessive pixel error. Choose the tolerance from the image resolution and marking uncertainty. The example uses two pixels. Pixel agreement alone cannot establish the survey accuracy of a height. Check an independent measured length and include source dates before changing dimensions. This tool leaves all model and source records untouched.
+
 ## Update the exterior study
 
 Edit the projection and trim in `src/elevation_profiles.py` and the roof sections in `src/roof_profiles.py`. Update `data/exterior-views.csv` when a view changes. For an additional university photograph, append the publisher, page, file link, dimensions and checksum to `data/photo-sources.csv`. Keep the original on the publisher’s site. Mark distant or obscured references with a leading `~`.
 
-Run `python src/view_guide.py` to refresh the local guide. Open it alongside the elevation sheets and check the building IDs. After rebuilding the daylight scene, render the six study angles with this command.
+Run `python src/view_guide.py` to refresh the local guide. Open it alongside the elevation sheets and check the building IDs. After rebuilding the daylight scene, render all twelve study angles with this command.
 
 ```sh
 blender --background --factory-startup --disable-autoexec models/kmutt-bangmod.blend --python-exit-code 1 --python blender/render_studies.py -- --output dist/studies
@@ -117,6 +141,8 @@ blender --background --factory-startup --disable-autoexec models/kmutt-bangmod.b
 ```
 
 ## Render the two lighting studies
+
+The daylight scene and the campus overview use the [solar calculation](blender/solar.py) at the model origin for 19 November 2026, 09:30 ICT. The [NOAA approximation](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) gives geometric elevation and azimuth, corrected here for grid north. Sky strength and exposure are artistic choices. The architectural studies use individual light directions to make openings readable. The dusk scene is illustrative.
 
 Use `--gallery` in place of `--scene-only` to render the 19 daylight views at 3840 × 2560 with adaptive sampling. The saved studio scene uses 96 samples. For the evening study, load the saved daylight model and use the commands below. Add `--preview` to the first command for a quick render without writing a scene.
 

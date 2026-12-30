@@ -17,7 +17,7 @@ VIEWS = {
     "research-deck": ((-16.45, -283.9, 22.18), (-13.5, -290.25, 25.9), 43, 1.45),
     "fibo-housings": ((27.5, 334, 29.5), (17, 335.8, 35), 41, 2.74),
     "s4-windows": ((96.6, -142.4, 5.5), (92.5, -147.8, 3.8), 32, 3.2),
-    "library-entry": ((10.35, 102.6, 3.0), (4.1, 93.3, 1.65), 34, 3.82),
+    "library-entry": ((10.35, 102.6, 3.0), (4.1, 93.3, 1.65), 34, 3.18),
     "s3-entry": ((137.2, -144.8, 2.1), (130.9, -144.3, 1.1), 37, 5.77),
     "president": ((121, 44, 19), (154, -25, 55), 33, 2.48),
     "garden": ((79, -111, 12), (60, -49, 17), 29, 0.65),
@@ -50,6 +50,9 @@ def main():
     sky.sun_elevation = 0.66
     for key in args.view or VIEWS:
         target, position, lens, sky.sun_rotation = VIEWS[key]
+        # Keep the entrance readable between the two trees beside the path.
+        sky.sun_elevation = 1.23 if key == "library-entry" else 0.66
+        scene.view_settings.exposure = -0.55 if key == "library-entry" else -1.18
         camera = closeup(
             scene, key, Vector(target), Vector(position) - Vector(target), lens
         )

@@ -19,6 +19,7 @@ from construction import library_portal, service_bank, tower_entry
 from elevation_profiles import SECTIONS, profile_edge
 from entries import ENTRIES, draw_entry, select_entry_wall
 from exterior_features import greenhouse, library_stairs, tapered_fins
+from finishes import tile
 from geometry import Surface, extrude
 from lx_exterior import PODIUM_FLOORS, draw_solar_arrays, tower_footprint
 from observed_elevations import (
@@ -28,6 +29,7 @@ from observed_elevations import (
     green_society_hood,
     round_tower_shell,
 )
+from overview import building_primitive
 from roof_profiles import energy_deck
 from roof_profiles import roof_profile as fit_roof_profile
 from roof_profiles import terrace as roof_terrace
@@ -40,6 +42,7 @@ from roof_studies import (
     s14_roof,
 )
 from service_roofs import SLOPED_ROOFS, service_roof
+from streetscape import chemical_roofs, envelope_edges, fibo_forecourt
 from wall import Opening, Wall
 
 
@@ -357,11 +360,11 @@ def draw_fibo_front(edge, surfaces, floors, storey):
     """The bowed glazed bay wraps only one part of the otherwise opaque frontage."""
     left, right = edge.length * 0.43, edge.length * 0.96
     tower_entry(edge, surfaces, storey)
-    divisions = 9
+    divisions = 14
 
     def point(t, y, extra=0):
         return edge.point(
-            left + (right - left) * t, y, 0.12 + 0.78 * sin(pi * t) + extra
+            left + (right - left) * t, y, 0.12 + 1.25 * sin(pi * t) + extra
         )
 
     def glazing(surface, t0, t1, low, high, offset):
@@ -497,6 +500,7 @@ def facade_mesh(
     round_wings=(),
     upper_wing=None,
     podium_floors=3,
+    overview=False,
 ):
     height = props["heightM"]
     profile = OBSERVED[id_]
@@ -623,6 +627,9 @@ def facade_mesh(
         fibo_front = None
         if mode == "fibo":
             fibo_front = fibo_front_edge(polygon, frontage)
+            fibo_forecourt(Wall(*fibo_front), surfaces, ground_clearance, solid)
+        if id_ == "S15" and first_floor == 0:
+            chemical_roofs(polygon, upper_wing, volume_top, surfaces, solid)
         greenhouse_front = (
             select_entry_wall(polygon, frontage, mapped_approach=False)
             if id_ == "N13"
@@ -648,7 +655,7 @@ def facade_mesh(
         for ring_index, ring in enumerate((polygon.exterior, *polygon.interiors)):
             coordinates = list(ring.coords)
             for start, end in itertools.pairwise(coordinates):
-                edge = Wall(start, end, lining=polygon)
+                edge = Wall(start, end, lining=polygon, overview=overview)
                 if edge.length < 0.35:
                     edge.panel(
                         surfaces["wall"], 0, edge.length, volume_bottom, volume_top
@@ -670,10 +677,23 @@ def facade_mesh(
                     facing = edge.normal[0] * east - edge.normal[2] * north
                     front = ring_index == 0 and facing > 0.35 * hypot(east, north)
                 wall_mode = mode if front else profile.side or mode
+                if id_ == "S15" and first_floor:
+                    wall_mode = "ribbon" if edge.length > 27 else "punched"
                 primary_entry = (
                     first_floor == 0 and ring_index == 0 and (start, end) == entry_wall
                 )
                 if ring_index == 0:
+                    envelope_edges(
+                        id_,
+                        SECTIONS[id_],
+                        edge,
+                        surfaces,
+                        volume_bottom,
+                        volume_top,
+                        exterior_space,
+                        primary_entry,
+                        front,
+                    )
                     profile_edge(
                         id_,
                         edge,
@@ -806,6 +826,8 @@ def facade_mesh(
                         if mode == "engineering" and (height < 18 or floor < 2)
                         else "wall"
                     )
+                    if id_ == "S15" and first_floor:
+                        role = "upper-wing"
                     if wall_mode == "shaft" and floor in (
                         floor_count - 2,
                         floor_count - 1,
@@ -932,7 +954,7 @@ def facade_mesh(
                                 door.right,
                                 low,
                                 high,
-                                0.18,
+                                door.depth if floor == 0 else 0.18,
                                 "door" if floor == 0 else "glass",
                             )
                         )
@@ -995,7 +1017,12 @@ def facade_mesh(
                         )
                 if primary_entry and mode == "hub":
                     draw_hub_front(
-                        edge, surfaces, height, door, exterior_space, ground_clearance
+                        edge,
+                        surfaces,
+                        volume_top,
+                        door,
+                        exterior_space,
+                        ground_clearance,
                     )
                 if id_ == "N12" and front and bays >= 3:
                     draw_glazed_shaft(
@@ -1074,6 +1101,11 @@ def facade_mesh(
             coping = polygon.difference(polygon.buffer(-0.47, join_style="mitre"))
             solid(surfaces["lip"], coping, cap, cap + 0.048)
     palette = {
+        "joint": ("Recessed shadow joint", "666460"),
+        "nose": ("Honed stair edge", "d8d3c5"),
+        "bed": ("Planter masonry", "847d72"),
+        "eaves": ("Folded perimeter trim", SECTIONS[id_][1]),
+        "upper-wing": ("Facade", "dadfd7"),
         "hardware": ("Brushed door hardware", "bbc3c2"),
         "soffit": ("Soffit channels", "939999"),
         "tank": ("Deck cylinders", "c7ccce"),
@@ -1175,7 +1207,18 @@ def facade_mesh(
         "entry-screen": (0.20, 0.44),
         "tower-slot": (0.32, 0.40),
     }
+    if overview:
+        return [building_primitive(glb, surfaces, palette)]
     for role, surface in surfaces.items():
+        if role == "fronds":
+            foliage = paint(glb, "Courtyard leaves", "a2c878", roughness=0.84)
+            glb.texture(foliage, "leaf", tile("leaf"))
+            glb.doc["materials"][foliage].update(
+                alphaMode="MASK", alphaCutoff=0.43, doubleSided=True
+            )
+            uv = [(0, 1), (1, 1), (1, 0), (0, 0)] * (len(surface.positions) // 4)
+            primitives.append(glb.primitive(surface, foliage, uvs=uv))
+            continue
         label, color = palette[role]
         metallic, roughness = finishes.get(role, (0, 0.78))
         material = paint(

@@ -7,6 +7,8 @@ The profile on an unseen return is a continuation, not a separate observation.
 from math import sin
 from random import Random
 
+from streetscape import shrub_strip
+
 # A second plane of trim makes slab shadows and reveals readable at street height.
 # Width and projection are estimates. The colours follow the photo register.
 SECTIONS = {
@@ -60,10 +62,11 @@ def planters(edge, s, start, end, y, reach, seed):
         a = start + i * pitch
         b = a + pitch - 0.16
         edge.bar(s["trim"], a, b, y, y + 0.32, 0, reach)
+        shrub_strip(edge, s, a + 0.05, b - 0.05, y + 0.34, reach + 0.055, seed + str(i))
         for j in range(4):
             x = a + 0.08 + (b - a - 0.16) * j / 4
             width = (b - a - 0.16) / 4
-            top = y + rng.uniform(0.57, 1.0)
+            top = y + rng.uniform(0.39, 0.52)
             edge.bar(
                 s["hedge" if (i + j) % 3 else "canopy"],
                 x,
@@ -78,7 +81,7 @@ def planters(edge, s, start, end, y, reach, seed):
                     s["hedge"],
                     x,
                     x + width * 0.48,
-                    y - rng.uniform(0.04, 0.39),
+                    y - rng.uniform(0.01, 0.11),
                     y + 0.36,
                     reach + 0.10,
                 )
@@ -291,7 +294,7 @@ def profile_edge(key, edge, s, first, last, step, top, main, front, clear, bays)
                 section,
                 x - width / 2,
                 x + width / 2,
-                step if main else 0.16,
+                step if main else base + 0.16,
                 top - width - 0.18,
                 -0.018,
                 reach,

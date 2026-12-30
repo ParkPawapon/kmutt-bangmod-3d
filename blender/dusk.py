@@ -139,6 +139,9 @@ def main():
     sky = next(n for n in scene.world.node_tree.nodes if n.type == "TEX_SKY")
     sky.sun_elevation = radians(-1.4)
     sky.sun_rotation = radians(55)
+    for prop in ("daylightICT", "daylightBasis"):
+        if prop in scene:
+            del scene[prop]
     sky.sun_size = radians(1.1)
     sky.dust_density = 1.65
     sky.air_density = 1.1

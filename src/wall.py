@@ -17,7 +17,8 @@ class Opening:
 
 
 class Wall:
-    def __init__(self, start, end, *, lining=None):
+    def __init__(self, start, end, *, lining=None, overview=False):
+        self.overview = overview
         self.lining = lining
         self.east, self.north = start
         delta_e, delta_n = end[0] - start[0], end[1] - start[1]
@@ -145,6 +146,12 @@ class Wall:
             ):
                 raise ValueError("Apertures overlap or leave the facade panel")
             previous = right
+            if self.overview and opening.finish == "glass":
+                # Keep a continuous backing wall behind the simplified pane.
+                self.panel(
+                    surfaces["glass"], left, right, opening.bottom, opening.top, 0.022
+                )
+                continue
             if opening.depth:
                 self.panel(wall, cursor, left, bottom, top)
                 self.panel(wall, left, right, bottom, opening.bottom)

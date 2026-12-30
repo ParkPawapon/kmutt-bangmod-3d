@@ -211,10 +211,13 @@ if __name__ == "__main__":
         "verify_landmarks",
         "verify_aerial_details",
         "verify_profiles",
+        "fieldwork",
         "view_guide",
     ):
         flags = (
-            ["--check"] if script.startswith("build") or script == "view_guide" else []
+            ["--check"]
+            if script.startswith("build") or script in ("fieldwork", "view_guide")
+            else []
         )
         subprocess.run(
             [sys.executable, str(ROOT / "src" / f"{script}.py"), *flags], check=True

@@ -153,11 +153,11 @@
         "code": "N3",
         "nameEn": "Chemistry",
         "part": null,
-        "heightM": 11,
-        "heightBasis": "assumed",
-        "floorCount": null,
-        "floorHeightM": null,
-        "heightSource": null
+        "heightM": 11.01,
+        "heightBasis": "at-least-levels",
+        "floorCount": 3,
+        "floorHeightM": 3.67,
+        "heightSource": "https://chem.kmutt.ac.th/index.php/about/contact"
       }
     },
     {
@@ -299,11 +299,11 @@
         "code": "N6",
         "nameEn": "Microbiology",
         "part": null,
-        "heightM": 18,
-        "heightBasis": "assumed",
-        "floorCount": null,
-        "floorHeightM": null,
-        "heightSource": null
+        "heightM": 18.0,
+        "heightBasis": "at-least-levels",
+        "floorCount": 5,
+        "floorHeightM": 3.6,
+        "heightSource": "https://pam.kmutt.ac.th/procurement_news.php?p=7&type=central_price"
       }
     },
     {
@@ -1112,11 +1112,11 @@
         "code": "S2",
         "nameEn": "Seminar Building",
         "part": "seminar",
-        "heightM": 11,
-        "heightBasis": "assumed",
-        "floorCount": null,
-        "floorHeightM": null,
-        "heightSource": null
+        "heightM": 11.01,
+        "heightBasis": "at-least-levels",
+        "floorCount": 3,
+        "floorHeightM": 3.67,
+        "heightSource": "https://www.kmutt.ac.th/news/28/08/2025/92991/"
       }
     },
     {
@@ -1830,11 +1830,11 @@
         "code": "S15",
         "nameEn": "Chemical Engineering",
         "part": null,
-        "heightM": 13,
-        "heightBasis": "assumed",
-        "floorCount": null,
-        "floorHeightM": null,
-        "heightSource": null
+        "heightM": 20.5,
+        "heightBasis": "published-levels",
+        "floorCount": 5,
+        "floorHeightM": 4.1,
+        "heightSource": "https://chemeng.kmutt.ac.th/wp-content/uploads/2020/04/23259WedFeb2018.pdf#page=73"
       }
     },
     {

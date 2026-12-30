@@ -20,6 +20,10 @@ RELIEF = {
     "tile": 0.72,
     "glass": 0.16,
     "plaza": 0.76,
+    "asphalt": 0.61,
+    "grass": 0.72,
+    "water": 0.46,
+    "timber": 0.38,
 }
 
 
@@ -73,6 +77,15 @@ def relief_maps(kind):
         gap = 1 - np.clip((distance - 0.001) * 182, 0, 1)
         height = graininess * (0.14 if kind == "tile" else 0.42) - gap * 0.76
         rough += 0.15 * gap
+    elif kind == "water":
+        height = 0.34 * grain(rng, n, 17, 58) + 0.11 * grain(rng, n, 7, 86)
+        rough = 0.74 + 0.12 * broad
+    elif kind == "timber":
+        height = 0.32 * grain(rng, n, 91, 5) + 0.04 * fine
+        rough = 0.9 + 0.06 * height
+    elif kind in ("asphalt", "grass"):
+        height = 0.29 * fine + 0.18 * grain(rng, n, 116, 117)
+        rough += 0.09 * height
     elif kind == "glass":
         height = 0.75 * grain(rng, n, 6, 5) + 0.03 * grain(rng, n, 34, 4)
         rough = 0.75 + 0.06 * broad - 0.65 * age
