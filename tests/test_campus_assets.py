@@ -5,15 +5,14 @@ import struct
 import sys
 import tempfile
 import unittest
-from io import BytesIO
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from export_buildings import export, payload
 from material_maps import RELIEF
+from raster import decode as decode_image
 from verify_web_model import read
 
 
@@ -68,10 +67,9 @@ class CampusAssets(unittest.TestCase):
         for first, second in zip(self.source["images"], web["images"], strict=True):
             data = payload(web, raw, second["bufferView"])
             self.assertEqual(data, payload(self.source, self.data, first["bufferView"]))
-            with Image.open(BytesIO(data), formats=("PNG",)) as tile:
-                if second["name"] == "leaf":
-                    self.assertEqual(tile.getchannel("A").getextrema(), (0, 255))
-                tile.load()
+            tile = decode_image(data, "PNG")
+            if second["name"] == "leaf":
+                self.assertEqual((tile[:, :, 3].min(), tile[:, :, 3].max()), (0, 255))
         for mesh in web["meshes"]:
             for part in mesh["primitives"]:
                 mat = web["materials"][part["material"]]["pbrMetallicRoughness"]

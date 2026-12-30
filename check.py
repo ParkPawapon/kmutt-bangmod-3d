@@ -8,12 +8,12 @@ import re
 import struct
 import subprocess
 import sys
-import warnings
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from compression import zstd
-from PIL import Image
+
+from src.raster import decode, read_image
 
 ROOT = Path(__file__).resolve().parent
 REFERENCES = ROOT / "references"
@@ -61,12 +61,10 @@ def check_photos():
             raise ValueError(f"Invalid or duplicate photo: {name}")
         files.add(name)
         path = photo_file(REFERENCES / "photos", name)
-        if hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
+        photo = read_image(path)
+        if hashlib.sha256(photo).hexdigest() != row["sha256"]:
             raise ValueError(f"Photo checksum changed: {name}")
-        with Image.open(path, formats=("JPEG",)) as image:
-            if image.size != (int(row["width"]), int(row["height"])):
-                raise ValueError(f"Photo size differs from the credits: {name}")
-            image.verify()
+        decode(photo, "JPEG", (int(row["width"]), int(row["height"])))
     if not files or files != {
         p.name for p in (REFERENCES / "photos").iterdir() if p.is_file()
     }:
@@ -186,15 +184,11 @@ def check_gallery():
         if len(files) != count:
             raise ValueError(f"Unexpected number of previews in {folder}")
         for path in files:
-            with Image.open(path, formats=("WEBP",)) as image:
-                if image.size != size:
-                    raise ValueError(f"Unexpected dimensions: {path}")
-                image.load()
+            decode(read_image(path), "WEBP", size)
     print("Blender input SHA-256 and all preview images OK")
 
 
 if __name__ == "__main__":
-    warnings.simplefilter("error", Image.DecompressionBombWarning)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--release",

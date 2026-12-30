@@ -3,16 +3,17 @@
 import hashlib
 import json
 from dataclasses import dataclass
-from io import BytesIO
 from math import atan2, cos, pi, sin
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, features
+import skia
+import uharfbuzz as hb
 from shapely.geometry import Point
 
 from entries import select_entry_wall
 from facades import fibo_front_edge, paint, solid
 from geometry import Surface
+from raster import decode, read_image
 from roof_studies import S14_SIGN_CENTER, S14_SIGN_HEIGHT, S14_SIGN_WIDTH, s14_lettering
 from wall import Wall
 
@@ -331,7 +332,8 @@ def atlas_fingerprint(size, cells, png):
 
 def sign_atlas(glb):
     size, cells = sign_layout()
-    png = LETTERING.read_bytes()
+    png = read_image(LETTERING)
+    decode(png, "PNG", size)
     hashes = json.loads(LETTERING.with_suffix(".json").read_bytes())
     if hashes != atlas_fingerprint(size, cells, png):
         raise ValueError(
@@ -345,45 +347,77 @@ def sign_atlas(glb):
     return glb.lettering(png), uv
 
 
-def render_lettering():
-    """Rebuild the shared PNG only when editing lettering or fonts."""
-    if not features.check_feature("raqm"):
-        raise RuntimeError(
-            "Editing Thai signs requires Pillow with RAQM and FriBidi. See CONTRIBUTING.md."
-        )
-    size, cells = sign_layout()
-    atlas = Image.new("RGBA", size)
-    draw = ImageDraw.Draw(atlas)
-    outfit = ImageFont.truetype(str(FONTS / "Outfit.ttf"), 84)
-    thai = ImageFont.truetype(str(FONTS / "NotoSansThai.ttf"), 84)
-    for font in (outfit, thai):
-        font.set_variation_by_name("SemiBold")
+def sign_font(name):
+    """Use the bundled variable font at weight 600."""
+    face = skia.Typeface.MakeFromFile(str(FONTS / name))
+    if face is None:
+        raise ValueError(f"Cannot load {name}")
+    variation = skia.FontArguments.VariationPosition
+    weight = variation.Coordinate(int.from_bytes(b"wght", "big"), 600)
+    coordinates = variation.Coordinates([weight])
+    position = variation(coordinates)
+    semibold = face.makeClone(skia.FontArguments().setVariationDesignPosition(position))
+    if semibold is None or semibold.fontStyle().weight() != 600:
+        raise ValueError(f"Missing semibold axis in {name}")
+    shaping = hb.Font(hb.Face((FONTS / name).read_bytes()))
+    shaping.set_variations({"wght": 600})
+    shaping.scale = (84 * 64, 84 * 64)
+    return skia.Font(semibold, 84), shaping
+
+
+def shape_line(line, fonts):
+    """Position glyphs from the same bundled face on every platform."""
+    font, shaping = fonts
+    text = hb.Buffer()
+    text.add_str(line)
+    text.guess_segment_properties()
+    hb.shape(shaping, text)
+    ids = [g.codepoint for g in text.glyph_infos]
+    if not ids or 0 in ids:
+        raise ValueError(f"Missing sign glyph: {line}")
+    positions = []
+    x = y = 0
+    for pos in text.glyph_positions:
+        positions.append(skia.Point((x + pos.x_offset) / 64, -(y + pos.y_offset) / 64))
+        x += pos.x_advance
+        y += pos.y_advance
+    builder = skia.TextBlobBuilder()
+    builder.allocRunPos(font, ids, positions)
+    blob = builder.make()
+    if not blob or blob.bounds().isEmpty():
+        raise ValueError(f"Empty sign text: {line}")
+    return blob
+
+
+def lettering_png(size, cells):
+    """Shape each line before centring it, including Thai combining marks."""
+    surface = skia.Surface(*size)
+    canvas = surface.getCanvas()
+    canvas.clear(skia.ColorTRANSPARENT)
+    outfit = sign_font("Outfit.ttf")
+    thai = sign_font("NotoSansThai.ttf")
     for sign, x, y, span_x, span_y in cells:
         line_height = (span_y - 12) / len(sign.lines)
+        paint = skia.Paint(Color=int(sign.ink, 16) | 0xFF000000, AntiAlias=True)
         for index, line in enumerate(sign.lines):
-            font = (
-                thai if any("\u0e00" <= char <= "\u0e7f" for char in line) else outfit
-            )
-            bounds = font.getbbox(line)
+            font = thai if any("\u0e00" <= ch <= "\u0e7f" for ch in line) else outfit
+            blob = shape_line(line, font)
+            rect = blob.bounds()
             scale = min(
-                (span_x - 14) / (bounds[2] - bounds[0]),
-                line_height * 0.92 / (bounds[3] - bounds[1]),
+                (span_x - 14) / rect.width(), line_height * 0.92 / rect.height()
             )
-            scaled = font.font_variant(size=max(1, int(font.size * scale)))
-            scaled.set_variation_by_name("SemiBold")
-            left, top, right, bottom = scaled.getbbox(line)
-            draw.text(
-                (
-                    x + (span_x - right + left) / 2 - left,
-                    y + 6 + (index + 0.5) * line_height - (top + bottom) / 2,
-                ),
-                line,
-                font=scaled,
-                fill="#" + sign.ink,
-            )
-    data = BytesIO()
-    atlas.save(data, format="PNG", optimize=True)
-    png = data.getvalue()
+            canvas.save()
+            canvas.translate(x + span_x / 2, y + 6 + (index + 0.5) * line_height)
+            canvas.scale(scale, scale)
+            canvas.drawTextBlob(blob, -rect.centerX(), -rect.centerY(), paint)
+            canvas.restore()
+    return bytes(surface.makeImageSnapshot().encodeToData(skia.kPNG, 100))
+
+
+def render_lettering():
+    """Rebuild the shared PNG only when editing lettering or fonts."""
+    size, cells = sign_layout()
+    png = lettering_png(size, cells)
     LETTERING.write_bytes(png)
     LETTERING.with_suffix(".json").write_text(
         json.dumps(atlas_fingerprint(size, cells, png), indent=2) + "\n",

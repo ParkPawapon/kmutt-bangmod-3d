@@ -30,6 +30,8 @@ jobs:
       - name: Install verified wheels
         run: |
           python -I -m pip install --only-binary=:all: --require-hashes -r requirements.txt
+      - name: Check the installed dependencies
+        run: python -I -m pip check
       - name: Test release safeguards
         run: python -m unittest discover -s tests
       - name: Rebuild and check models
