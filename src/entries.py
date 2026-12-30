@@ -6,6 +6,7 @@ from shapely.geometry import LineString, Point
 
 from entry_fittings import soffit, stair_rails
 from exterior_features import canopy_space_frame
+from streetscape import library_landing
 from wall import Opening, Wall
 
 
@@ -25,6 +26,7 @@ class Entry:
     post_finish: str = "metal"
     post_radius: float = 0.24
     canopy_drop: float = 0.0
+    planted_steps: bool = False
 
 
 # Width, canopy projection, setback and rise are photo-informed estimates in metres.
@@ -36,7 +38,7 @@ ENTRIES = {
     "N5": Entry("N6", 4.7, 1.30, 0.70, 0.28, True),
     "N6": Entry("N7", 4.4, 1.75, 0.95, 0.15, True),
     "N7": Entry(None, 6.2, 1.45, 0.90, 0.32, True),
-    "N10": Entry("N16", 8.8, 0.35, 0.65, 0.48, canopy_drop=0.70),
+    "N10": Entry("N16", 8.8, 0.35, 0.84, 0.48, canopy_drop=0.70, planted_steps=True),
     "N11": Entry(
         "N16", 11.2, 3.60, 0.75, 0.30, True, "metal", round_posts=True, canopy_levels=2
     ),
@@ -48,8 +50,9 @@ ENTRIES = {
     "S2-seminar": Entry("S1", 12.4, 3.00, 1.15, 0.35, True),
     "S3": Entry(None, 3.8, 0.85, 0.62, 0.80),
     "S4-11-floors": Entry("learning-garden", 13.0, 1.10, 1.15, 1.0, True),
-    "S4-3-floors": Entry("S4-11-floors", 6.8, 0.75, 0.80, 0.40),
-    "S4-4-floors": Entry("S4-11-floors", 8.0, 0.75, 0.80, 0.40),
+    # Face the outer courts. The former shared elevations are internal walls.
+    "S4-3-floors": Entry("S5", 6.8, 0.75, 0.80, 0.40),
+    "S4-4-floors": Entry("learning-garden", 8.0, 0.75, 0.80, 0.40),
     "S5": Entry("S6", 5.3, 1.20, 0.70, 0.30, True),
     "S7": Entry("S5", 6.8, 2.00, 0.60, 0.45, True, "accent"),
     "S9": Entry("S5", 7.1, 0.9, 1.05, 0.30),
@@ -104,6 +107,8 @@ def draw_entry(edge, entry, storey, interior, clear, ground, surfaces, solid):
         max(margin, entry.position * edge.length - width / 2),
     )
     right = left + width
+    if not clear.covers(edge.band(left, right, 0.006, 0.27)):
+        raise ValueError(f"Entrance blocked at {edge.point((left + right) / 2, 0, 0)}")
     porch_left, porch_right = left - 0.12, right + 0.12
     head = min(storey - 0.28, 3.6)
     canopy_head = storey * entry.canopy_levels - 0.28 - entry.canopy_drop
@@ -141,7 +146,9 @@ def draw_entry(edge, entry, storey, interior, clear, ground, surfaces, solid):
             )
     tread = min(0.39, max(0.25, width * 0.043))
     steps = round(rise / 0.17)
-    if steps and ground.covers(edge.band(left, right, 0.005, steps * tread + 0.02)):
+    if entry.planted_steps:
+        library_landing(edge, surfaces, left, right, rise, depth, ground, solid)
+    elif steps and ground.covers(edge.band(left, right, 0.005, steps * tread + 0.02)):
         stair_rails(edge, surfaces, left, right, rise, steps, tread)
         for level in range(steps):
             step_end = (steps - level) * tread

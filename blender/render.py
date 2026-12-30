@@ -8,6 +8,9 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from solar import DAYLIGHT, direction
+
 PAINTED_EXTERIOR = (
     "Facade #",
     "Facade accent",
@@ -218,8 +221,11 @@ def studio(scene):
     background = nodes.get("Background")
     sky = nodes.new("ShaderNodeTexSky")
     sky.sky_type = "NISHITA"
-    sky.sun_elevation = 0.7
-    sky.sun_rotation = 2.35
+    sky.sun_elevation, sky.sun_rotation = direction(DAYLIGHT, 100.49385, 13.65145)
+    scene["daylightICT"] = DAYLIGHT.isoformat()
+    scene["daylightBasis"] = (
+        "Bangmod origin, UTM 47N. Approximate geometric sun with artistic sky and exposure."
+    )
     sky.sun_size = 0.048
     sky.sun_intensity = 0.48
     sky.altitude = 0.05
@@ -369,6 +375,7 @@ def main():
     lx_center = sum(lx_points, Vector()) / len(lx_points)
     texture_surfaces()
     sky = studio(scene)
+    daylight = sky.sun_elevation, sky.sun_rotation
     backing = bpy.data.objects["Neutral studio backing"]
     if args.loading_poster:
         scene.render.resolution_x = 1200
@@ -582,6 +589,8 @@ def main():
             "bangmod-s14-entry": 1.90,
             "bangmod-s10": 1.63,
         }.get(name, 2.35)
+        if name == "bangmod-campus":
+            sky.sun_elevation, sky.sun_rotation = daylight
         scene.view_settings.exposure = (
             -0.85 if name in {"bangmod-n10", "bangmod-n11", "bangmod-n13"} else -1.32
         )
@@ -608,8 +617,7 @@ def main():
             for obj in hidden:
                 obj.hide_render = False
     if not args.preview and not args.gallery:
-        sky.sun_elevation = 0.7
-        sky.sun_rotation = 2.35
+        sky.sun_elevation, sky.sun_rotation = daylight
         scene.view_settings.exposure = -1.32
         scene.camera = cameras[0]
         scene.render.filepath = "//bangmod-campus.png"

@@ -11,6 +11,7 @@ Start with [the catalog](kmutt-bangmod.csv). Use `featureId` to look up the same
 | [buildings.json](buildings.json) | Building records with upstream IDs, nested sources and versions where available. |
 | [tour.json](../references/tour.json) | Exterior viewpoints from the KMUTT Bangmod Virtual Tour, indexed by building. |
 | [exterior-views.csv](exterior-views.csv) | One record per object with five groups of source links, a modeling note and the next useful photograph. |
+| [field-views.csv](field-views.csv) | Estimated ground camera positions in eight sectors per building. Generated from the walking network. |
 | [photo-sources.csv](photo-sources.csv) | Publisher, source page, image link, original pixel dimensions and SHA-256 of each file examined. |
 
 The generator replaces kmutt-bangmod.csv and buildings.json on each build. The original Thai names remain in `nameTh` alongside English names in `nameEn`.
@@ -30,11 +31,11 @@ GeoJSON uses WGS84 **longitude, latitude**. The generator projects coordinates t
 
 | heightBasis | Objects | Evidence |
 | --- | ---: | --- |
-| published-levels | 7 | Published floor count |
+| published-levels | 8 | Published floor count |
 | mapped-levels | 6 | Floor count from map data |
-| at-least-levels | 10 | A source identifies a room or activity on this floor. Higher floors may exist. |
+| at-least-levels | 13 | A source identifies a room or activity on this floor. Higher floors may exist. |
 | photo-levels | 1 | S9 tall wing only. Estimated from a photograph, including the ground floor. |
-| assumed | 15 | No documented floor count in this snapshot |
+| assumed | 11 | No documented floor count in this snapshot |
 
 Where a floor count is available, the estimate is `floorCount × floorHeightM`. The evidence is in `heightSource`. For Learning Exchange, the model uses 15 floors at 3.6 m each, giving 54 m. The [rooftop solar study](https://directivepublications.org/journal-of-environmental-and-sciences/analysis-of-solar-power-generation-system-for-green-building-prototype-in-king-mongkuts-university-of-technology-thonburi) reports 70.75 m including the basement and rooftop. The two figures use different reference levels.
 
@@ -46,6 +47,15 @@ In the detailed and web GLBs, split `node.extras.viewRecord` at `#`. The suffix 
 - `V105` means camera 105 in the same index. Other IDs refer to `id` in `photo-sources.csv`. Photo numbers in the field guide follow the file order starting at 1.
 - A leading `~` indicates a partial, distant or group view. Grounds include nearby paths, vegetation and approaches. A link documents only what is visible.
 - `missing` means there is no usable view in this set. Use `needsPhoto` when planning fieldwork. A modeled rear wall can repeat the front profile without any photograph of that wall.
+
+## Planning a comparison photo
+
+The [field guide](../references/field-guide.html) lists **113 candidate views across 32 building objects**. The CSV keeps all 312 sectors. A row marked `field check` has no suitable point from this search, so its coordinates are empty. These records never count as photo evidence.
+
+- The sector describes the side of the building. From the camera, aim along `bearingGridDeg`, measured clockwise from UTM grid north.
+- `targetEastM`, `targetNorthM` and `targetUpM` are local coordinates. The aim point sits halfway up the estimated height at the first wall on the ray. `angleToModelHeightDeg` looks toward the full estimated height from an eye level of 1.6 m. A stepped roof may sit farther back.
+- The planner samples mapped pedestrian routes every 2 m and looks for a clear plan distance of 4–80 m to the wall. It keeps 0.6 m away from building and water outlines. Confirm access and check for foliage, gates, parked cars and construction before taking a photo.
+- A candidate position cannot calibrate a camera. Use independently measured control points for [checking a corner in photographs](../CONTRIBUTING.md#check-a-corner-in-photographs).
 
 ## Provenance
 

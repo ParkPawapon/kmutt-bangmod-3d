@@ -96,7 +96,13 @@ def library_portal(edge, door, storey, surfaces):
     mid = (left + right) / 2
     for x in (mid - 1.52, mid + 1.52):
         edge.bar(
-            frame, x - 0.042, x + 0.042, door.bottom, door.bottom + 2.43, -0.17, 0.097
+            frame,
+            x - 0.042,
+            x + 0.042,
+            door.bottom,
+            door.bottom + 2.43,
+            -door.depth,
+            -door.depth + 0.09,
         )
     edge.bar(
         frame,
@@ -104,15 +110,27 @@ def library_portal(edge, door, storey, surfaces):
         mid + 1.56,
         door.bottom + 2.4,
         door.bottom + 2.52,
-        -0.17,
-        0.097,
+        -door.depth,
+        -door.depth + 0.09,
     )
     # The low strip of frosting continues across both sliding leaves.
     for i in range(2):
         x = mid + (i - 1) * 1.5 + 0.03
         edge.panel(
-            surfaces["frit"], x, x + 1.44, door.bottom + 0.94, door.bottom + 1.02, -0.10
+            surfaces["frit"],
+            x,
+            x + 1.44,
+            door.bottom + 0.94,
+            door.bottom + 1.02,
+            -door.depth + 0.01,
         )
+    for i in range(1, 6):
+        x = left + i * (right - left) / 6
+        for a, b in (
+            (storey * 1.65 + 0.04, storey * 2 - 0.05),
+            (storey * 2 + 0.05, storey * 2.68 - 0.04),
+        ):
+            edge.bar(frame, x - 0.032, x + 0.032, a, b, -0.18, 0.06)
 
 
 def tower_entry(edge, surfaces, storey):

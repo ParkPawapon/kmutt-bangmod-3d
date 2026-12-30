@@ -1,5 +1,6 @@
 """Reusable branching trees. Positions outside the OSM sample are illustrative."""
 
+from dataclasses import dataclass
 from math import cos, sin
 from random import Random
 
@@ -10,6 +11,7 @@ from exterior_features import cross, tube, unit
 from facades import paint
 from finishes import tile
 from geometry import Surface
+from overview import grove
 
 
 def spray(mesh, uv, point, length, azimuth, rise, roll):
@@ -90,7 +92,15 @@ def tree_template(glb, index):
     )
 
 
-def plant(glb, usable, park, mapped, arrivals):
+@dataclass(frozen=True)
+class ApproachTree:
+    reference: str
+    point: Point
+    radius_scale: float
+    height_scale: float
+
+
+def plant(glb, usable, park, mapped, arrivals, framed=(), *, overview=False):
     rng = Random("Bangmod park and avenue")
     prepare(usable)
     prepare(park)
@@ -107,10 +117,23 @@ def plant(glb, usable, park, mapped, arrivals):
             if all(p.distance(q) > 5.4 for q in points):
                 points.append(p)
     points = [p for i, p in enumerate(points) if i < surveyed or not arrivals.covers(p)]
+    points = [
+        p
+        for i, p in enumerate(points)
+        if i < surveyed or all(p.distance(tree.point) > 4.8 for tree in framed)
+    ]
+    first_framed = len(points)
+    points.extend(tree.point for tree in framed)
+    if overview:
+        yield grove(glb, points)
+        return
     templates = [tree_template(glb, i) for i in range(8)]
     for i, p in enumerate(points):
         radius = rng.uniform(0.64, 1.04)
         height = rng.uniform(0.74, 1.37)
+        tree = framed[i - first_framed] if i >= first_framed else None
+        if tree:
+            radius, height = tree.radius_scale, tree.height_scale
         yield glb.append(
             "nodes",
             {
@@ -122,6 +145,7 @@ def plant(glb, usable, park, mapped, arrivals):
                     "castsShadow": True,
                     "placement": "OSM" if i < surveyed else "illustrative",
                     "form": "Illustrative, not a species or height survey.",
+                    **({"reference": tree.reference} if tree else {}),
                 },
             },
         )

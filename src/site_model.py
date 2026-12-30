@@ -6,10 +6,12 @@ from shapely import set_precision, union_all
 from shapely.geometry import LineString, Point, shape
 
 from athletics_details import football_goals, painted_courts
+from entries import ENTRIES, select_entry_wall
 from facades import paint, solid
 from geometry import Surface
-from planting import plant
+from planting import ApproachTree, plant
 from site_details import amenities, learning_garden, paint_drives
+from wall import Wall
 
 
 def surface_mesh(glb, label, layers):
@@ -61,7 +63,9 @@ def field_lines(field):
     return union_all(features).buffer(0.065).intersection(field)
 
 
-def site_meshes(glb, footprints, raw_context, project, landscape, paths):
+def site_meshes(
+    glb, footprints, raw_context, project, landscape, paths, *, overview=False
+):
     objects = {id_: geom for id_, _, geom in footprints}
     campus = objects["campus"]
     buildings = union_all(
@@ -88,6 +92,17 @@ def site_meshes(glb, footprints, raw_context, project, landscape, paths):
             lines[name].append(geom.buffer(props["widthM"] / 2, quad_segs=3))
     clear = campus.difference(union_all([buildings, water, track]))
     road = union_all(lines["road"]).intersection(clear)
+    # The generic service-road buffer runs right into the library. Keep its
+    # centreline intact and clip only the surface, leaving a paved approach.
+    atlas = Wall(
+        *select_entry_wall(
+            objects["N10"],
+            objects[ENTRIES["N10"].target].representative_point(),
+            mapped_approach=False,
+        )
+    )
+    apron = atlas.band(0.05, atlas.length - 0.05, 0, 1.34).intersection(clear)
+    road = road.difference(apron)
     walks = union_all(lines["walk"]).intersection(clear).difference(road)
     usable = campus.buffer(-4.6).difference(
         union_all(
@@ -114,19 +129,25 @@ def site_meshes(glb, footprints, raw_context, project, landscape, paths):
             [
                 (road, 0.042, "656d6d"),
                 (walks, 0.049, "c4bdab"),
+                (apron, 0.055, "bfb8a8"),
                 (
                     road.buffer(0.22)
                     .intersection(clear)
                     .difference(road)
-                    .difference(walks),
+                    .difference(walks)
+                    .difference(apron),
                     0.074,
                     "aaa79d",
                 ),
             ],
         ),
     )
-    verge = clear.difference(walks).difference(road)
-    yield "Drive paint", paint_drives(glb, drives, road, verge)
+    verge = clear.difference(walks).difference(road).difference(apron)
+    if not overview:
+        yield (
+            "Drive paint",
+            paint_drives(glb, drives, road, verge.difference(apron.buffer(3.55))),
+        )
     free = (
         verge.difference(buildings.buffer(2.8))
         .difference(paths.buffer(0.85))
@@ -223,6 +244,21 @@ def site_meshes(glb, footprints, raw_context, project, landscape, paths):
             LineString([(45, 333), (78, 311)]).buffer(6),
         ]
     )
+    # Atlas N10 and FIBO show trees framing the approach. The offsets are
+    # illustrative and kept apart from the single mapped tree.
+    framed = [
+        ApproachTree("N10", Point(2.9, 96), 1.22, 1.34),
+        ApproachTree("N10", Point(18, 96.6), 1.22, 1.34),
+        ApproachTree("N9", Point(66, 335), 0.85, 0.89),
+    ]
+    protected = (
+        clear.difference(paths.buffer(1.3))
+        .difference(road.buffer(1))
+        .difference(walks.buffer(0.6))
+        .difference(union_all(sites).buffer(1.2))
+    )
+    if not all(protected.covers(tree.point) for tree in framed):
+        raise ValueError("An approach planting conflicts with the site")
     landscape.extend(
         plant(
             glb,
@@ -232,6 +268,8 @@ def site_meshes(glb, footprints, raw_context, project, landscape, paths):
             green.buffer(2.0),
             mapped_trees,
             arrivals.buffer(1.2).union(garden.buffer(2.8)),
+            framed,
+            overview=overview,
         )
     )
 

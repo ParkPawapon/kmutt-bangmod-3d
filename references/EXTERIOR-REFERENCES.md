@@ -120,6 +120,10 @@ The register links to 43 exterior and aerial viewpoints. Camera numbers refer to
 - **N1, N3, N4, N11, N14 and the four-storey S4 wing** carry code plaques based on directory images. Seven roof membranes have finishes estimated from the aerial views.
 - **N12** has a tall glazed grid. The N12 and N15 plaques follow the lettering visible near N15. [N12](https://bgm.kmutt.ac.th/MapNavi/N12.html)
 
+## Ground-level checks
+
+The [library atlas](https://bgm.kmutt.ac.th/MapNavi/N10.html) and [view 43](https://www.kmutt.ac.th/virtual/bangmod/#media-index=43) guide the N10 entrance. Step runs, planter depths and the two trees framing the approach are estimates. At [FIBO](https://bgm.kmutt.ac.th/MapNavi/N9.html), the low curved bed and its planting use an approximate radius. On the [S4 wings](https://bgm.kmutt.ac.th/MapNavi/S4.html) the model places two openings on free exterior faces instead of shared walls. Check those door locations in the courtyard. Thin folded edges, dark reveals and base courses on other facades interpret the building profiles.
+
 ## Floor counts checked on 5 November 2026
 
 A record for a room on a particular floor gives a lower bound. Older records may describe a previous use of the building.
@@ -134,7 +138,16 @@ A record for a room on a particular floor gives a lower bound. Older records may
 | S13 | [C3 lab directory](https://c3.kmutt.ac.th/lab/22) identifies floor eight. | At least 8 floors × 3.6 m |
 | S14 | [KMUTT Mega Job Fair 2026](https://megajob.kmutt.ac.th/) identifies floor three. | At least 3 levels, retaining the 13 m estimate |
 
-The count or lower bound comes from documents or maps for 23 objects. One count comes from a photograph and 15 objects have assumed heights. All 39 metre heights are estimates.
+### Further floor evidence
+
+| Object | Source | Interpretation |
+| --- | --- | --- |
+| N3 | The [Chemistry contact page](https://chem.kmutt.ac.th/index.php/about/contact) places CH307 on the third floor. | At least 3 floors, 11.01 m in the model |
+| N6 | A [KMUTT notice](https://pam.kmutt.ac.th/procurement_news.php?p=7&type=central_price) lists MI502 and MI503 on floor five. See also [the specifications](https://www.kmutt.ac.th/procurement/wp-content/uploads/sites/7/2022/06/%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%A5%E0%B8%B0%E0%B9%80%E0%B8%AD%E0%B8%B5%E0%B8%A2%E0%B8%94%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%A5%E0%B8%B1%E0%B8%81%E0%B8%A9%E0%B8%93%E0%B8%B0%E0%B9%80%E0%B8%89%E0%B8%9E%E0%B8%B2%E0%B8%B0%E0%B8%AF-30.pdf#page=3). | At least 5 floors, 18 m in the model |
+| S2 seminar building | [KMUTT news](https://www.kmutt.ac.th/news/28/08/2025/92991/) locates the meeting room on floor three. | At least 3 floors, 11.01 m. The parking building is separate. |
+| S15 | [Chemical Engineering department report, section 3.1](https://chemeng.kmutt.ac.th/wp-content/uploads/2020/04/23259WedFeb2018.pdf#page=73) describes three- and five-storey sections. | The lower roof sits at 12.3 m and the upper at 20.5 m. The 4.1 m spacing, eastern setback and roof divisions are estimates informed by [view 105](https://www.kmutt.ac.th/virtual/bangmod/#media-index=105). |
+
+The count or lower bound comes from documents or maps for 27 objects. One count comes from a photograph and 11 objects have assumed heights. All 39 metre heights are estimates.
 
 ## Aerial review on 19 November 2026
 

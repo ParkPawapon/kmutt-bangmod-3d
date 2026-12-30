@@ -155,7 +155,7 @@ def greenhouse(edge, surfaces, height, interior, solid):
     random = Random(1313)
     for strand in range(27):
         x = left + (right - left) * (strand + 0.5) / 27
-        length = random.uniform(0.40, 1.18)
+        length = random.uniform(0.52, 1.86)
         for branch in range(3):
             points = [
                 edge.point(
@@ -230,22 +230,26 @@ def library_stairs(edge, surfaces, door, storey, interior, solid):
     run = 7.8
     if right - left < 2.4 or not interior.covers(edge.band(left, right, -run, -0.01)):
         raise ValueError("N10 photographed stair bay does not fit the mapped footprint")
-    steps = round(storey / 0.16)
+    landing = door.bottom
+    steps = round((storey - landing) / 0.16)
     for step in range(steps):
         solid(
             surfaces["terrace"],
             edge.band(left, right, -run * (step + 1) / steps, -run * step / steps),
             0.035,
-            storey * (step + 1) / steps,
+            landing + (storey - landing) * (step + 1) / steps,
         )
     for along in (left + 0.10, right - 0.10):
         tube(
             surfaces["metal"],
-            [edge.point(along, 0.98, -0.12), edge.point(along, storey + 0.98, -run)],
+            [
+                edge.point(along, landing + 0.98, -0.12),
+                edge.point(along, storey + 0.98, -run),
+            ],
             0.033,
         )
         for step in range(0, steps + 1, 4):
-            y, offset = storey * step / steps, -run * step / steps
+            y, offset = landing + (storey - landing) * step / steps, -run * step / steps
             tube(
                 surfaces["metal"],
                 [

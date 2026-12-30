@@ -16,7 +16,12 @@ SUBSTRATES = {
     "Campus ground": ("plaza", 9.6),
     "Paving #656d6d": ("asphalt", 4),
     "Paving #c4bdab": ("pavers", 4.8),
+    "Paving #bfb8a8": ("tile", 3.6),
     "Stone terrace": ("tile", 3.6),
+    "Honed stair edge": ("stone", 1.8),
+    "Planter masonry": ("stone", 2.6),
+    "Folded perimeter trim": ("alloy", 2.4),
+    "Foundation": ("stone", 3.6),
     "Entrance canopy and posts": ("stone", 4),
     "Painted exterior steel": ("steel", 2),
     "Satin aluminium": ("alloy", 1.6),
@@ -93,7 +98,12 @@ def pane_sheet():
         val,
     )
     val *= 0.62 + 0.38 * np.clip(np.minimum.reduce([x, 1 - x, y, 1 - y]) * 22, 0, 1)
-    return val
+    # Recessed blinds break up the reflection behind the outer sheet.
+    drape = ((bay % 4 == 0) | (bay == 7)) & (x > 0.12) & (x < 0.88) & (y > 0.16)
+    pleats = np.cos(2 * np.pi * x * 12)
+    val = np.where(drape, 0.66 + 0.09 * pleats - 0.08 * y, val)
+    jamb = (x > 0.09) & (x < 0.91) & (y > 0.12) & (y < 0.93)
+    return val * np.where(jamb, 1, 0.84)
 
 
 def leaf_spray():

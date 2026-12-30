@@ -43,6 +43,9 @@ dl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;border-bl
 dt{margin-bottom:6px}
 dd a{display:block;width:fit-content;padding:3px 0;overflow-wrap:anywhere}
 .partial{color:#86521b}
+table{border-collapse:collapse;font-size:14px;max-width:100%;margin-top:12px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #e3eceb;padding:7px 12px 7px 0;text-align:left;overflow-wrap:anywhere}
+@media(max-width:440px){table{width:100%;table-layout:fixed;font-size:13px}th,td{padding-right:4px}th:nth-child(2){width:42%}}
 footer{display:flex;justify-content:space-between;gap:24px;margin-top:18px}
 @media(max-width:810px){dl,.plates{grid-template-columns:repeat(2,1fr)}footer{flex-wrap:wrap;gap:10px}}
 @media print{article{break-inside:avoid}*{print-color-adjust:exact}dl,.plates{grid-template-columns:repeat(5,1fr)}}
@@ -105,7 +108,31 @@ def plates(index, code):
     return '<div class="plates">' + "".join(result) + "</div>"
 
 
+def camera_plan(rows):
+    """Keep inferred ground stations separate from the evidence links."""
+    if len(rows) != 8 or len({r["sector"] for r in rows}) != 8:
+        raise ValueError("Expected eight compass sectors per building")
+    entries = []
+    for row in rows:
+        if row["status"] == "field check":
+            continue
+        entries.append(
+            f'<tr><th scope="row">{escape(row["sector"])}</th>'
+            f"<td>{escape(row['latitude'])}, {escape(row['longitude'])}</td>"
+            f"<td>{float(row['bearingGridDeg']):.1f}°</td>"
+            f"<td>{float(row['distanceToWallM']):.1f} m</td></tr>"
+        )
+    if not entries:
+        return "<p class='meta'>No suitable viewpoint found on the sampled paths. Check on site.</p>"
+    return f"""<details><summary>Possible ground views ({len(entries)} of 8 sectors)</summary>
+<p class="meta">Plan estimates from mapped footpaths. Check sightlines, permission and access on site. Bearings use grid north.</p>
+<table><thead><tr><th>Side</th><th>Latitude, longitude</th><th>Face</th><th>Wall</th></tr></thead>
+<tbody>{"".join(entries)}</tbody></table></details>"""
+
+
 def generate():
+    with (ROOT / "data/field-views.csv").open(encoding="utf8", newline="") as stream:
+        shots = list(csv.DictReader(stream))
     register = load_index("exterior-views.csv", "featureId")
     photos = load_index("photo-sources.csv", "id")
     catalog = json.loads((ROOT / "data/buildings.json").read_bytes())
@@ -172,6 +199,7 @@ def generate():
 <p>{escape(row["detail"])}</p>
 {plates(cells[code], code)}
 <dl>{cells_html}</dl>
+{camera_plan([r for r in shots if r["featureId"] == code])}
 <footer><p><strong>Next photograph</strong> &nbsp; {escape(row["needsPhoto"])}</p><a href="#index">Index</a></footer>
 </article>""")
     gaps = []
@@ -192,6 +220,7 @@ def generate():
 <p>Pick a building. The five views are renders from the model. Open the links beneath them for original campus photographs and panoramas. The front is the directory or public approach, which can face any direction.</p>
 <nav aria-label="Buildings">{"".join(nav)}</nav>
 <p>Partial views show only a fragment, a group of buildings or their setting. Hidden faces are estimates. The pictures span different years. See the <a href="../data/photo-sources.csv">photo credits</a> for all {len(photos)} linked photographs and <a href="../NOTICE.txt">map credits</a> for the underlying data.</p>
+<p><a href="../data/field-views.csv">Field plan for all 39 models</a> · Potential ground viewpoints are listed separately from photographs below.</p>
 <details><summary>Which views are missing?</summary>
 <p>These building parts have no clear reference in the indicated direction. Partial views are listed separately on each building.</p>
 {"".join(gaps)}</details></div></header>

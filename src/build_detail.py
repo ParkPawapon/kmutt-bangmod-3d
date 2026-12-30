@@ -34,7 +34,7 @@ def exterior_clearances(walking, snapshot, features, campus):
     return open_space, open_space.difference(routes.buffer(0.6)), routes
 
 
-def build_detail(*, compact_positions=False):
+def build_detail(*, compact_positions=False, overview=False):
     snapshot = json.loads((DATA / f"{PREFIX}.geojson").read_text(encoding="utf-8"))
     context = json.loads((DATA / "site-context.geojson").read_text(encoding="utf-8"))
     metadata = snapshot["metadata"]
@@ -106,7 +106,7 @@ def build_detail(*, compact_positions=False):
     )
     if not SIGNS.keys() <= model_ids:
         raise ValueError("Sign references an unknown building")
-    atlas_letters = sign_atlas(glb)
+    atlas_letters = None if overview else sign_atlas(glb)
     buildings, landscape = [], []
     for id_, props, footprint in features:
         if props["kind"] != "building":
@@ -120,18 +120,22 @@ def build_detail(*, compact_positions=False):
             (east + margin, props["heightM"] + 4, -south + margin),
         )
         massing = height_break(id_, footprint)
-        plaques, signage = building_signs(
-            glb,
-            id_,
-            code,
-            footprint,
-            frontage.get(id_),
-            entry_targets.get(id_),
-            footprints,
-            exterior_space,
-            ground_clearance,
-            atlas_letters,
-            round_wall=s9_wings[0][0] if id_ == "S9" else None,
+        plaques, signage = (
+            ([], [])
+            if overview
+            else building_signs(
+                glb,
+                id_,
+                code,
+                footprint,
+                frontage.get(id_),
+                entry_targets.get(id_),
+                footprints,
+                exterior_space,
+                ground_clearance,
+                atlas_letters,
+                round_wall=s9_wings[0][0] if id_ == "S9" else None,
+            )
         )
         mesh = glb.append(
             "meshes",
@@ -150,6 +154,7 @@ def build_detail(*, compact_positions=False):
                         round_wings=s9_wings if id_ == "S9" else (),
                         upper_wing=massing.upper if massing else None,
                         podium_floors=massing.lower_floors if massing else 3,
+                        overview=overview,
                     ),
                     *plaques,
                 ],
@@ -257,6 +262,11 @@ def build_detail(*, compact_positions=False):
             extras["massingBasis"] = (
                 "Two approximate round wings at six and five levels. The taller straight wing uses eleven visible tiers including ground level, not a surveyed height."
             )
+        if overview:
+            extras.pop("joineryBasis")
+            extras["finishBasis"] = (
+                "Campus distance. Flat panes and baked vertex colours. Fine fittings and lettering omitted."
+            )
         buildings.append(
             glb.append(
                 "nodes", {"name": name, "mesh": mesh, **transform, "extras": extras}
@@ -264,7 +274,7 @@ def build_detail(*, compact_positions=False):
         )
     glb.mesh_coordinates()
     for name, primitives in site_meshes(
-        glb, features, context, project, landscape, paths
+        glb, features, context, project, landscape, paths, overview=overview
     ):
         if primitives:
             mesh = glb.append("meshes", {"name": name, "primitives": primitives})
@@ -323,6 +333,12 @@ def build_detail(*, compact_positions=False):
             },
         },
     )
+    if overview:
+        scene = glb.doc["scenes"][0]
+        scene["name"] = "KMUTT Bangmod overview"
+        scene["extras"]["detailBasis"] = (
+            "Intermediate LOD with simplified planting, flat glazing and untextured surfaces."
+        )
     return glb.encode()
 
 
@@ -330,9 +346,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    for suffix, compact in (("detail", False), ("web", True)):
+    for suffix, compact in (("detail", False), ("web", True), ("overview", True)):
         output = MODELS / f"{PREFIX}-{suffix}.glb"
-        result = build_detail(compact_positions=compact)
+        result = build_detail(compact_positions=compact, overview=suffix == "overview")
         if args.check:
             if not output.exists() or output.read_bytes() != result:
                 parser.exit(1, f"Stale model: {output.name}\n")
