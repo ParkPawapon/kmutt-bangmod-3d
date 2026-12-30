@@ -648,7 +648,7 @@ def facade_mesh(
         for ring_index, ring in enumerate((polygon.exterior, *polygon.interiors)):
             coordinates = list(ring.coords)
             for start, end in itertools.pairwise(coordinates):
-                edge = Wall(start, end)
+                edge = Wall(start, end, lining=polygon)
                 if edge.length < 0.35:
                     edge.panel(
                         surfaces["wall"], 0, edge.length, volume_bottom, volume_top
@@ -1074,6 +1074,12 @@ def facade_mesh(
             coping = polygon.difference(polygon.buffer(-0.47, join_style="mitre"))
             solid(surfaces["lip"], coping, cap, cap + 0.048)
     palette = {
+        "hardware": ("Brushed door hardware", "bbc3c2"),
+        "soffit": ("Soffit channels", "939999"),
+        "tank": ("Deck cylinders", "c7ccce"),
+        "supply": ("Terrace pipe", "508eae"),
+        "liner": ("Window lining", "6b6860"),
+        "vision": ("Vision glass", "89acb3"),
         "section": ("Elevation profile", SECTIONS[id_][1]),
         "gilt": ("Crown lattice", "e6ab3d"),
         "standing": ("Sheet metal roof pale", "e3e8e7"),
@@ -1136,6 +1142,10 @@ def facade_mesh(
     }
     primitives = []
     finishes = {
+        "hardware": (0.78, 0.31),
+        "soffit": (0.49, 0.47),
+        "tank": (0.83, 0.28),
+        "vision": (0.15, 0.08),
         "gilt": (0.53, 0.31),
         "standing": (0.22, 0.55),
         "lip": (0.44, 0.38),
@@ -1175,6 +1185,10 @@ def facade_mesh(
             metallic=metallic,
             roughness=roughness,
         )
+        if role == "vision":
+            pane = glb.doc["materials"][material]
+            pane["alphaMode"] = "BLEND"
+            pane["pbrMetallicRoughness"]["baseColorFactor"][3] = 0.27
         primitives.append(
             glb.primitive(
                 surface,

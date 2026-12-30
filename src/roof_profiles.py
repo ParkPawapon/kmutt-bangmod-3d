@@ -30,9 +30,51 @@ def pitched_cap(s, x, y, width, depth, h, rise, finish, hip=0):
     tube(s["lip"], [left, r], 0.082)
 
 
+def terrace_vessels(x, y, h, s, solid):
+    """Two raised metal cylinders and exposed pipe runs seen from tour 24.
+
+    The stand, bands and pipe terminations are an approximation. The photograph
+    does not establish what the vessels contain or where the lines lead.
+    """
+    for north in (y - 0.45, y + 0.45):
+        axis = Point(x + 7.4, north)
+        body = axis.buffer(0.31, quad_segs=7)
+        solid(s["tank"], body, h + 0.49, h + 1.59)
+        solid(s["tank"], axis.buffer(0.25, quad_segs=7), h + 1.59, h + 1.64)
+        solid(s["tank"], axis.buffer(0.11, quad_segs=6), h + 1.64, h + 1.69)
+        for z in (0.45, 0.62, 1.40, 1.56):
+            solid(s["roof-bar"], axis.buffer(0.325, quad_segs=7), h + z, h + z + 0.035)
+        for de in (-0.19, 0.19):
+            for dn in (-0.19, 0.19):
+                e, n = axis.x + de, north + dn
+                solid(
+                    s["roof-bar"],
+                    box(e - 0.026, n - 0.026, e + 0.026, n + 0.026),
+                    h,
+                    h + 0.45,
+                )
+        tube(
+            s["supply"], [(axis.x, h + 0.17, -north), (axis.x, h + 0.49, -north)], 0.035
+        )
+        tube(
+            s["supply"],
+            [(axis.x - 0.03, h + 0.17, -north), (x + 8.18, h + 0.17, -north)],
+            0.032,
+        )
+    for r, z, role in ((8.17, 0.17, "supply"), (8.30, 0.35, "tank")):
+        arc = [
+            (x + r * cos(i * pi / 90), h + z, -y - r * sin(i * pi / 90))
+            for i in range(-36, 37)
+        ]
+        tube(s[role], arc, 0.037)
+        for e, _, south in (arc[0], arc[-1]):
+            tube(s[role], [(e, h, south), (e, h + z, south)], 0.038)
+
+
 def energy_deck(outline, h, s, solid):
     """S9, tour 24. Two tilted rows on the round research terrace."""
     x, y = outline.centroid.coords[0]
+    terrace_vessels(x, y, h, s, solid)
     curb = outline.buffer(-0.065)
     solid(s["trim"], curb.difference(curb.buffer(-0.16)), h, h + 1.05)
     lip = outline.buffer(-0.04)

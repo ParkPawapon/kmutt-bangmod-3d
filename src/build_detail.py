@@ -131,6 +131,7 @@ def build_detail(*, compact_positions=False):
             exterior_space,
             ground_clearance,
             atlas_letters,
+            round_wall=s9_wings[0][0] if id_ == "S9" else None,
         )
         mesh = glb.append(
             "meshes",
@@ -163,7 +164,7 @@ def build_detail(*, compact_positions=False):
             "facadeSource": f"{atlas}{code}.html",
             "facadeScope": "Observed elevations only; remaining sides and roofs are estimates.",
             "viewRecord": f"data/exterior-views.csv#{id_}",
-            "finishBasis": "Illustrative sill, glazing, roof flashing, paint and weathering. Materials named Illustrative service are inferred roof equipment, not an inventory.",
+            "finishBasis": "Approximate sill, glazing, roof flashing, paint, weathering and fittings. Street-level window boxes simulate depth without reproducing room layouts. Materials named Illustrative service are inferred roof equipment, not an inventory.",
             "joineryBasis": "Profiled window rims and projecting mullions on existing openings; section sizes are visualization estimates.",
         }
         if id_ == "N9":

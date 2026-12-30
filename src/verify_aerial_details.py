@@ -17,7 +17,13 @@ from verify_web_model import positions, read
 ROOF_FINISHES = {
     "N7": ("Rooflight glazing", "Roof curb", "Roof fitting metal"),
     "N9": ("Mechanical housing", "Fan grille backing", "Roof fitting metal"),
-    "S9": ("Photovoltaic glass", "Photovoltaic divisions", "Roof fitting metal"),
+    "S9": (
+        "Photovoltaic glass",
+        "Photovoltaic divisions",
+        "Roof fitting metal",
+        "Deck cylinders",
+        "Terrace pipe",
+    ),
     "N12": ("Photovoltaic glass", "Photovoltaic divisions"),
     "N13": ("Greenhouse roof panels", "Greenhouse roof shadow panels"),
     "S14": ("Vault seams", "Roof fitting metal"),

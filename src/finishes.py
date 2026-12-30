@@ -9,13 +9,25 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from geometry import Surface
+from material_maps import bind_maps, grain, weather
 
 # One texture per substrate, shared across paint colours. Repeat size is in metres.
 SUBSTRATES = {
     "Campus ground": ("plaza", 9.6),
     "Paving #656d6d": ("asphalt", 4),
     "Paving #c4bdab": ("pavers", 4.8),
-    "Stone terrace": ("pavers", 4.8),
+    "Stone terrace": ("tile", 3.6),
+    "Entrance canopy and posts": ("stone", 4),
+    "Painted exterior steel": ("steel", 2),
+    "Satin aluminium": ("alloy", 1.6),
+    "Roof fitting metal": ("steel", 1.6),
+    "Mechanical housing": ("steel", 1.6),
+    "Entrance door frame": ("alloy", 1.6),
+    "Powder-coated railing": ("steel", 2.5),
+    "Aluminium mullion": ("alloy", 1.6),
+    "Brushed door hardware": ("alloy", 1),
+    "Deck cylinders": ("alloy", 1),
+    "Soffit channels": ("alloy", 2.4),
     "Ground cover": ("grass", 6),
     "Sports surfaces #597d43": ("pitch", 14),
     "Sports surfaces #9f5140": ("asphalt", 4),
@@ -31,16 +43,6 @@ SUBSTRATES = {
     "Landscape bark": ("timber", 1.2),
     "Pond water": ("water", 7),
 }
-
-
-def grain(rng, size, width, height):
-    """Periodic bilinear interpolation of seeded, signed noise."""
-    a = rng.uniform(-1, 1, (height, width))
-    x, y = np.arange(size) * width / size, np.arange(size) * height / size
-    col, row = x.astype(int), y.astype(int)
-    x, y = x - col, (y - row)[:, None]
-    b = a[:, col] * (1 - x) + a[:, (col + 1) % width] * x
-    return b[row] * (1 - y) + b[(row + 1) % height] * y
 
 
 def pane_sheet():
@@ -74,6 +76,14 @@ def pane_sheet():
     # Transom shadow, rear jambs, lowered blinds, pull rails and blind folds.
     val *= np.where((x < 0.065) | (x > 0.94) | (y < 0.12), 0.76, 1)
     val *= np.where((y > 0.73) & (y < 0.77), 0.82, 1)
+    # Receding ceiling and jambs, with a narrow light strip in selected bays.
+    inset = np.minimum(x, 1 - x)
+    ceiling = (y < 0.22) & (inset > 0.8 * y)
+    val *= np.where(ceiling, 1.16, np.where(inset < 0.14, 0.79, 1))
+    val += np.where(
+        ceiling & (bay % 3 != 1) & (abs(y - 0.165) < 0.012) & (inset > 0.28), 0.22, 0
+    )
+    val *= np.where((bay % 3 == 2) & (abs(x - 0.68) < 0.017) & (y > 0.22), 0.62, 1)
     stop = np.choose(
         bay, [0, 0.36, 0, 0, 0.72, 0, 0, 0.25, 0, 0.88, 0.54, 0, 0, 0.24, 0, 0]
     )
@@ -143,8 +153,13 @@ def tile(kind):
             return grain(rng, n, w, h or w)
 
         v = 0.92 + 0.032 * noise(5) + 0.021 * noise(19) + 0.03 * noise(n)
-        if kind in ("plaza", "pavers", "roof"):
-            nx, ny = {"plaza": (8, 8), "pavers": (8, 12), "roof": (6, 3)}[kind]
+        if kind in ("plaza", "pavers", "roof", "tile"):
+            nx, ny = {
+                "plaza": (8, 8),
+                "pavers": (8, 12),
+                "roof": (6, 3),
+                "tile": (6, 6),
+            }[kind]
             u = x * nx + (0.5 * ((y * ny).astype(int) % 2) if kind == "pavers" else 0)
             v += rng.uniform(-0.05, 0.045, (ny, nx))[
                 (y * ny).astype(int), u.astype(int) % nx
@@ -155,10 +170,22 @@ def tile(kind):
             v *= 1 - 0.29 * np.clip((0.0028 - grout) * 550, 0, 1)
             if kind == "roof":
                 v -= 0.13 * np.maximum(0, noise(12, 3))
+                v -= 0.085 * np.clip(noise(9, 7) + 0.3 * noise(28), 0, 1)
         elif kind == "glass":
             v = pane_sheet()
         elif kind == "stucco":
             v += 0.038 * noise(95, 5) + 0.018 * noise(186, 19)
+            v += weather(rng, n)
+        elif kind == "stone":
+            v += 0.8 * weather(rng, n) + 0.03 * noise(21, 46)
+            v -= 0.045 * (np.abs((x * 4) % 1 - 0.5) < 0.019)
+        elif kind in ("alloy", "steel"):
+            v = (
+                0.955
+                + 0.016 * noise(5, 188)
+                + 0.014 * noise(8, 4)
+                + 0.24 * weather(rng, n)
+            )
         elif kind in ("grass", "pitch"):
             v += 0.14 * noise(113) + 0.097 * noise(23) + 0.07 * noise(7)
             if kind == "pitch":
@@ -224,4 +251,5 @@ def finish(glb, surface, material):
             else:
                 uv.append(((x * c - z * a) / scale, -y / scale))
     glb.texture(material, kind, tile(kind))
+    bind_maps(glb, material, kind)
     return surface, uv

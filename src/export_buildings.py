@@ -38,11 +38,16 @@ def building(doc, binary, node):
         if i not in materials:
             definition = deepcopy(doc["materials"][i])
             materials[i] = out.append("materials", definition)
-            base = definition["pbrMetallicRoughness"].get("baseColorTexture")
-            if base is not None:
-                image = doc["images"][doc["textures"][base["index"]]["source"]]
-                out.texture(
-                    materials[i],
+            pbr = definition["pbrMetallicRoughness"]
+            for slot in (
+                pbr.get("baseColorTexture"),
+                pbr.get("metallicRoughnessTexture"),
+                definition.get("normalTexture"),
+            ):
+                if slot is None:
+                    continue
+                image = doc["images"][doc["textures"][slot["index"]]["source"]]
+                slot["index"] = out.image_texture(
                     image["name"],
                     payload(doc, binary, image["bufferView"]),
                 )
@@ -53,6 +58,17 @@ def building(doc, binary, node):
         buf = payload(doc, binary, acc["bufferView"])
         if acc.get("byteOffset", 0) or "sparse" in acc:
             raise ValueError("Unexpected source accessor layout")
+        if semantic == "TANGENT":
+            if (
+                acc["componentType"] != 5120
+                or not acc["normalized"]
+                or acc["type"] != "VEC4"
+            ):
+                raise ValueError("Expected signed normalized tangents")
+            tangents = np.frombuffer(buf, dtype="i1").reshape(-1, 4).astype("<f4")
+            tangents[:, :3] /= np.linalg.norm(tangents[:, :3], axis=1, keepdims=True)
+            tangents[:, 3] /= 127
+            return out.accessor(tangents.tobytes(), 5126, "VEC4", 34962, len(tangents))
         if semantic == "NORMAL":
             if acc["componentType"] != 5120 or not acc["normalized"]:
                 raise ValueError("Expected signed normalized bytes")

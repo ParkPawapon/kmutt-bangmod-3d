@@ -70,7 +70,13 @@ def light_materials():
             mask.blend_type = "MULTIPLY"
             mask.inputs[0].default_value = 1
             mask.location = (-300, -650)
-            tex = next(n for n in tree.nodes if n.type == "TEX_IMAGE")
+            tex = next(
+                n
+                for n in tree.nodes
+                if n.type == "TEX_IMAGE"
+                and n.image
+                and n.image.colorspace_settings.name == "sRGB"
+            )
             tree.links.new(patch.outputs["Color"], mask.inputs[1])
             tree.links.new(tex.outputs["Color"], mask.inputs[2])
             tree.links.new(mask.outputs["Color"], shader.inputs["Emission Color"])

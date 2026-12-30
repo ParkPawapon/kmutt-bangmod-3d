@@ -17,7 +17,8 @@ class Opening:
 
 
 class Wall:
-    def __init__(self, start, end):
+    def __init__(self, start, end, *, lining=None):
+        self.lining = lining
         self.east, self.north = start
         delta_e, delta_n = end[0] - start[0], end[1] - start[1]
         self.length = hypot(delta_e, delta_n)
@@ -199,13 +200,19 @@ class Wall:
                 0.052,
             )
         clear = right - left - 2 * rim
+        depth = self.window_box(surfaces, opening, offset, rim)
         panes = max(1, round(clear / 1.45))
         for i in range(panes):
             a = left + rim + clear * i / panes
             b = left + rim + clear * (i + 1) / panes
             gasket = min(0.028, (b - a) / 5) if i + 1 < panes else 0
             self.panel(
-                surfaces["glass"], a, b - gasket, bottom + rim, top - rim, offset
+                surfaces["glass"],
+                a,
+                b if depth else b - gasket,
+                bottom + rim,
+                top - rim,
+                offset - depth,
             )
             if gasket:
                 self.bar(
@@ -226,13 +233,88 @@ class Wall:
             self.panel(
                 frame, center - 0.045, center + 0.045, bottom + rim, transom, frame_face
             )
-            for handle in (center - 0.16, center + 0.16):
+            self.door_fittings(
+                surfaces,
+                left + rim,
+                right - rim,
+                bottom + rim,
+                top - rim,
+                transom,
+                frame_face,
+            )
+
+    def window_box(self, surfaces, opening, offset, rim):
+        """Build a shallow lined bay at street level only if it fits behind the facade."""
+        if self.lining is None or opening.depth <= 0 or opening.bottom >= 8:
+            return 0
+        left, right = opening.left + rim, opening.right - rim
+        sill, head = opening.bottom + rim, opening.top - rim
+        depth = min(
+            0.70, left * 0.55, (self.length - right) * 0.55, (right - left) * 0.30
+        )
+        if depth < 0.14 or not self.lining.covers(
+            self.band(left, right, offset - depth, offset)
+        ):
+            return 0
+        self.reveals(
+            surfaces["liner"], Opening(left, right, sill, head, depth), front=offset
+        )
+        self.panel(surfaces["vision"], left, right, sill, head, offset)
+        # A lowered fabric shade sits between the glazing and the back panel.
+        stop = round(left * 13 + self.north + head * 7) % 9
+        if opening.finish == "glass" and stop < 3 and head - sill > 1.2:
+            hem = head - (0.17 + 0.14 * stop) * (head - sill)
+            self.panel(surfaces["frit"], left, right, hem, head, offset - depth * 0.33)
+            self.panel(
+                surfaces["liner"], left, right, hem - 0.026, hem, offset - depth * 0.33
+            )
+        return depth
+
+    def door_fittings(self, surfaces, left, right, bottom, top, transom, face):
+        if right - left < 0.9 or transom - bottom < 1.55:
+            return
+        center = (left + right) / 2
+        metal = surfaces["hardware"]
+        for handle in (center - 0.16, center + 0.16):
+            for h in (0.88, 1.19):
                 self.bar(
-                    surfaces["metal"],
-                    handle - 0.022,
-                    handle + 0.022,
-                    bottom + 0.88,
-                    bottom + 1.19,
-                    frame_face,
-                    frame_face + 0.045,
+                    metal,
+                    handle - 0.018,
+                    handle + 0.018,
+                    bottom + h - 0.018,
+                    bottom + h + 0.018,
+                    face - 0.024,
+                    face + 0.06,
                 )
+            self.bar(
+                metal,
+                handle - 0.017,
+                handle + 0.017,
+                bottom + 0.82,
+                bottom + 1.25,
+                face + 0.06,
+                face + 0.094,
+            )
+        for a, b in ((left, center - 0.047), (center + 0.047, right)):
+            self.bar(metal, a, b, bottom, bottom + 0.135, face - 0.024, face + 0.008)
+            self.panel(
+                surfaces["frit"], a, b, bottom + 1.36, bottom + 1.403, face - 0.012
+            )
+        # Slim louvres within the head frame above the doors.
+        if top - transom > 0.42:
+            y = top - 0.235
+            for mid in (left + 0.25 * (right - left), right - 0.25 * (right - left)):
+                span = min(0.8, (right - left) * 0.17)
+                self.panel(
+                    surfaces["liner"], mid - span, mid + span, y, top, face - 0.014
+                )
+                for i in range(4):
+                    self.bar(
+                        surfaces["soffit"],
+                        mid - span,
+                        mid + span,
+                        y + 0.054 * i,
+                        y + 0.054 * i + 0.021,
+                        face - 0.014,
+                        face + 0.038,
+                    )

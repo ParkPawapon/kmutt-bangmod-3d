@@ -7,11 +7,11 @@ N5,A,A,missing,~V104,A ~green24,Deeper frames on exposed bays.,"Service elevatio
 N6,A,missing,missing,~V104,A,Cream projecting brackets along the floor edges.,Obstructed side and rear of the laboratory.
 N7,A V65,V104,~V104,V104,V65,Deep white frames beneath the long rooflight.,Lower rear bays and skylight upstands.
 N8,A,~A,missing,~A,A,Dark steel edge members below the projecting roof.,Roof from above and back of the pump hall.
-N9,A V83,A V104,~V104,V104,V83,Horizontal trim around the upper glazing.,Base of the far face and round corner at ground level.
+N9,A V83,A V104,~V104,V104,V83,Horizontal trim around the upper glazing and a bank of roof units.,Base of the far face and round corner at ground level.
 N10,A V43,~V104,missing,V104,V43 ~green29,Pale green bands and a raised service room on the metal roof.,Library loading side and equipment layout under the cap.
 N11,A V16,~V16,missing,~V104,V16,Shaded slab ends and slim grey brackets.,Unobstructed wall beyond the covered walk.
 N12,A,A,missing,V105 angle0,A ~V105,Deeper window surrounds below the solar array.,Service stair elevation and panel mounting.
-N13,A,~A,missing,V105,A,Exposed steel bays below the greenhouse roof.,Rear junction with the workshop.
+N13,A,~A,missing,V105,A,Exposed steel bays and lettering above the greenhouse screen.,Rear junction with the workshop.
 N14,A,A,missing,~V105,A,Dark framing around the low industrial hall.,Far gable and roof ridge from the yard.
 N15,A V90,~V105,missing,V105 angle0,V90,Two pale hipped roofs and horizontal sunshades.,Rear podium and valley between roofs.
 N16,A V64 lib1,green19 V103,V104,V105 V103,lib5 green25,"Stepped terrace, planted edges, rail and shelter beneath the tower.",Underside of the terraces and rear entrance.
@@ -31,7 +31,7 @@ S5,A banner,banner,missing,~V103,A,Pink balcony rails and deeper floor edges on 
 S6,A banner,banner ~V24,missing,~V103,A,Salmon-coloured rails and shadow lines on the longer block.,Back stair and balcony end panels.
 S7,A,A,missing,missing,A,Orange lintels on the low entrance frontage.,Roof and garden side behind the trees.
 S8,A wind8,wind9,missing,~V102,wind8,White frames on the short wing next to Energy.,Back of the block and the bridge connections.
-S9,A wind8 project111,project112 wind9 V24,missing,V24 ~V102,project113 V17,"Raised window bands and two rows of PV modules on the round roof.",Back of the tower and exact floor count from a section.
+S9,A wind8 project111,project112 wind9 V24,missing,V24 ~V102,project113 V17,"Raised windows and curved lettering. Two rows of PV modules and two raised vessels on the terrace.",Back of the tower and exact floor count from a section.
 S10,A,missing,missing,missing,A,Fine dark metal trim to the small street frontage.,"Rear wall, roof and both ends behind the trees."
 S11,A,A ~camp0,missing,V102 angle0,~camp0 ~V3,Projecting white bands and a recessed rooftop housing.,Boundary elevation and low passage toward CB4.
 S12,A project91,A project96,missing,V102 angle0,project92 project93 project94 project95,Deep horizontal bands and a roof housing above the court.,Back of CB4 and height of the covered link.

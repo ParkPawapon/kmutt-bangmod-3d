@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from shapely.geometry import LineString, Point
 
+from entry_fittings import soffit, stair_rails
 from exterior_features import canopy_space_frame
 from wall import Opening, Wall
 
@@ -132,6 +133,8 @@ def draw_entry(edge, entry, storey, interior, clear, ground, surfaces, solid):
                 canopy_head + 0.23,
                 reach + 0.002,
             )
+        if not entry.space_frame and reach >= 0.50:
+            soffit(edge, surfaces, porch_left, porch_right, reach, canopy_head)
         if entry.space_frame:
             canopy_space_frame(
                 edge, surfaces["trellis"], porch_left, porch_right, reach, canopy_head
@@ -139,6 +142,7 @@ def draw_entry(edge, entry, storey, interior, clear, ground, surfaces, solid):
     tread = min(0.39, max(0.25, width * 0.043))
     steps = round(rise / 0.17)
     if steps and ground.covers(edge.band(left, right, 0.005, steps * tread + 0.02)):
+        stair_rails(edge, surfaces, left, right, rise, steps, tread)
         for level in range(steps):
             step_end = (steps - level) * tread
             solid(

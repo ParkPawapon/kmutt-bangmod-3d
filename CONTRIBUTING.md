@@ -11,11 +11,17 @@ Only attach photographs you can share. Include the photographer, date, source an
 | Building names, heights and footprints | [GeoJSON](data/kmutt-bangmod.geojson) · [Field guide](data/README.md) |
 | Split heights for N7 and S3 | [massing.py](src/massing.py) |
 | Walls, openings, glazing and screens | [facades.py](src/facades.py) · [wall.py](src/wall.py) · [observed_elevations.py](src/observed_elevations.py) |
-| Entrances, signs and structures | [entries.py](src/entries.py) · [signs.py](src/signs.py) · [exterior_features.py](src/exterior_features.py) |
-| Learning Exchange and roof details | [lx_exterior.py](src/lx_exterior.py) · [roof_studies.py](src/roof_studies.py) · [aerial_details.py](src/aerial_details.py) · [service_roofs.py](src/service_roofs.py) |
+| Entrances, signs and structures | [entries.py](src/entries.py) · [entry_fittings.py](src/entry_fittings.py) · [signs.py](src/signs.py) · [exterior_features.py](src/exterior_features.py) |
+| Learning Exchange and roof details | [lx_exterior.py](src/lx_exterior.py) · [roof_studies.py](src/roof_studies.py) · [roof_profiles.py](src/roof_profiles.py) · [aerial_details.py](src/aerial_details.py) · [service_roofs.py](src/service_roofs.py) |
 | Trees, courts and path clearances | [site_model.py](src/site_model.py) · [athletics_details.py](src/athletics_details.py) · [site_paths.py](src/site_paths.py) |
 | Sills, roof hardware and entrance framing | [construction.py](src/construction.py) · [wall.py](src/wall.py) |
-| Surface finishes, trees, path lighting and seats | [finishes.py](src/finishes.py) · [planting.py](src/planting.py) · [site_details.py](src/site_details.py) |
+| Surface finishes, trees, path lighting and seats | [finishes.py](src/finishes.py) · [material_maps.py](src/material_maps.py) · [planting.py](src/planting.py) · [site_details.py](src/site_details.py) |
+
+## Inspect a surface
+
+For a material change, match the repeat size in `SUBSTRATES` to the physical spacing in metres. Keep colour in sRGB. Normal maps and packed roughness (green) and metallic (blue) channels use linear data. The standalone exporter expands the compact tangent frames to float32. Check the same part in the campus and standalone files before publishing.
+
+To check a sign, start with the photo linked in the building’s `signage` metadata. If the letters move, update the sign atlas and render a view from the footpath. The Blender verifier samples the wall panels for obstructions within 1.8 metres. It cannot tell whether a tree or another building blocks the sign from farther away.
 
 ## Rebuild the models
 
@@ -92,7 +98,7 @@ To verify the included scene, use `models/kmutt-bangmod.blend` in the second com
 blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python blender/render.py -- --model models/kmutt-bangmod-detail.glb --output dist --preview --view bangmod-lx-plaza
 ```
 
-Rendering defaults to CPU. Supported NVIDIA devices can use `--device OPTIX` or `--device CUDA`. Omit `--preview --view bangmod-lx-plaza` to render all 19 cameras and save the scene. For the five elevation sheets, run [render_elevations.py](blender/render_elevations.py) with the same model and output arguments.
+Rendering defaults to CPU. Supported NVIDIA devices can use `--device OPTIX` or `--device CUDA`. Omit `--preview --view bangmod-lx-plaza` to render all 19 cameras and save the scene. For the five elevation sheets, run [render_elevations.py](blender/render_elevations.py) with the same model and output arguments. The full elevation sheets take more memory than the individual scenes. Run one render job at a time on an 8 GB graphics card. The sheets in the gallery used `--device OPTIX --optix-denoise`. Omit `--optix-denoise` to use Blender’s default denoiser.
 
 ## Before opening a pull request
 
@@ -101,6 +107,14 @@ Rendering defaults to CPU. Supported NVIDIA devices can use `--device OPTIX` or 
 - Run `python check.py --release` and `python -m unittest discover -s tests`. The release check reads the compressed Blender file and verifies its source hash and the preview images. Open the scene in Blender for a visual check.
 - Keep local paths, credentials and unpublished material out of commits. Report sensitive issues through [the private reporting channel](SECURITY.md).
 
+
+## Render a close-up
+
+Use a name from [the study views](blender/render_studies.py) or omit `--view` to render all twelve from the saved daylight scene.
+
+```sh
+blender --background --factory-startup --disable-autoexec models/kmutt-bangmod.blend --python-exit-code 1 --python blender/render_studies.py -- --output dist/studies --view research-deck
+```
 
 ## Render the two lighting studies
 
