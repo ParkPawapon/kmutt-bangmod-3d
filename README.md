@@ -19,11 +19,11 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 | Use just one building | [39 separate GLBs](https://github.com/ParkPawapon/kmutt-bangmod-3d/releases/latest/download/kmutt-bangmod-buildings.zip) | One self-contained file per building with a local origin and a placement manifest |
 | Import the detailed model | [Detailed GLB](models/kmutt-bangmod-detail.glb) | Full exterior geometry with 32-bit floating-point positions |
 | Display the campus on the web | [Web GLB](models/kmutt-bangmod-web.glb) | The same triangles with compact position data |
-| Orbit the campus from above | [Overview GLB](models/kmutt-bangmod-overview.glb) | 9.1 MB, 278,212 triangles, one coloured primitive per building and a single tree mesh |
+| Orbit the campus from above | [Overview GLB](models/kmutt-bangmod-overview.glb) | 9.2 MB, 281,788 triangles, one coloured primitive per building and a single tree mesh |
 | Sketch a site layout | [Massing GLB](models/kmutt-bangmod.glb) | Simple building volumes and grounds in 198 KiB |
 | Look up a building | [CSV](data/kmutt-bangmod.csv) · [GeoJSON](data/kmutt-bangmod.geojson) | Names, footprints, estimated heights and their sources |
 
-For an interactive map, start with the massing model or the overview. Load the web model for close views. All three use the same campus origin. The viewer decides when to switch. The overview keeps the building IDs, parapets, window patterns and roof silhouettes, with flat panes in place of recessed glazing. The web file keeps all 995,712 triangles of the detailed model.
+For an interactive map, start with the massing model or the overview. Load the web model for close views. All three use the same campus origin. The viewer decides when to switch. The overview keeps the building IDs, parapets, window patterns and roof silhouettes, with flat panes in place of recessed glazing. The web file keeps all 971,144 triangles of the detailed model.
 
 ## On the path to the library
 
@@ -77,8 +77,8 @@ I used KMUTT’s map and reference images for educational purposes only. This is
 - **Heights** are estimates for all 39 objects. Records or maps give floor counts or lower bounds for 27. The tall S9 wing uses an estimate from a photograph. The remaining 11 use assumed heights.
 - **Roofs and rear walls** have uneven photo coverage. The [elevation sheets](previews/README.md) show what was modeled from each side.
 
-The map snapshot dates to 4 November 2026. The roof and athletics observations date to 19 November 2026. The exterior register adds 44 linked images of facades, roofs and grounds. The [view register](data/exterior-views.csv) distinguishes partial views from missing ones.
+The map snapshot dates to 4 November 2026. The roof and athletics observations date to 19 November 2026. The exterior register links to 64 images, including detail views from the university panoramas. The [view register](data/exterior-views.csv) distinguishes partial views from missing ones.
 
-The [field guide](references/field-guide.html) pairs each model with its source links and a [list of possible camera positions](data/field-views.csv). A line of sight on the plan still needs checking on site. The register lacks rear views for 30 objects and roof views for N1, S7 and S10.
+The [field guide](references/field-guide.html) pairs each model with its source links and a [list of possible camera positions](data/field-views.csv). A line of sight on the plan still needs checking on site. The [rear and roof review](data/view-audit.csv) covers the 33 previous gaps. Of the 30 rear elevations, 11 have partial evidence, 18 remain unverified and one coincides with another wing in plan. Two high views show the roof of N1. Only part of S7 is visible, and the canopy at S10 gives no reliable view of its main roof.
 
 The detailed scenes use eight shared tree meshes. One of the 412 trunk positions comes from OpenStreetMap. The other positions, benches, lights, patches of grass, road paint and pond edging are illustrative. The lit windows show a possible evening scene. They carry no room layout or occupancy data. Roof equipment with an “Illustrative service” material is an estimate. See the [exterior notes](references/EXTERIOR-REFERENCES.md) for observations tied to a particular photo.

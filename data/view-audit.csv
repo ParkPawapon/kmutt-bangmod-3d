@@ -1,0 +1,34 @@
+featureId,aspect,status,cameras,note
+N1,rear,partial,103 106,The south window strip and east end wall are visible from the approach. Foliage hides the short return and much of the lower wall.
+N3,rear,partial,104 106,The N3 code fixes the north parapet. A short run of shade blades is visible below it. The corner disappears into trees.
+N4,rear,partial,104,The north-facing bands on the Physics side of the N3 junction have closely spaced pale blades. The lower bays are hidden.
+N5,rear,partial,103 105 106,The south gallery and vertical piers are visible beside the N5 marker. The two wings overlap in projection.
+N6,rear,partial,103 104 106,Pale horizontal bands on the south laboratory bar are visible below N7. The court and the other bar remain partly concealed.
+N8,rear,missing,104 83,The large laboratory cuts across the pump station. Neighbouring utility roofs cannot be assigned to N8 with confidence.
+N10,rear,missing,104 105 43,The pale cap and library plant are identifiable. They obscure the loading elevation.
+N11,rear,missing,104 105 16,The roof beside N10 and the entrance walk locate the building. Neither shows the back wall clearly.
+N12,rear,missing,102 105,"Solar arrays identify the building, but both views are from the campus side of the service stair."
+N13,rear,missing,102 105,The greenhouse is identifiable by the trellis. The wall behind it faces the trees.
+N14,rear,missing,102 105,The visible shutter and the ridge locate the hall. The opposite gable is behind the ridge.
+N15,rear,missing,102 104 105,The long wall facing the track is visible. It does not establish the west return behind the podium.
+N18,rear,missing,103 105 106,The long weathered roof is visible. N17 hides the north wall.
+N19,rear,partial,102 105,The west return beside the red roof has a pale upper band. The covered walk and trees hide the lower bays.
+N20,rear,missing,102 105 20,The roof and the passage beside N19 are visible. The narrow gap toward N15 hides the reverse elevation.
+S1,rear,missing,103 106 107,Two light roof strips and a side colonnade are visible. The east face is not identifiable as a complete elevation.
+S2-parking,rear,missing,103 106 115,The long open decks and beams are clear. The far end facing the perimeter is outside the oblique views.
+S2-seminar,rear,missing,103 107 115,The low wing shares a boundary with the garage. The service end is hidden between the two towers.
+S4-3-floors,rear,partial,102 17,The west return beside the blue stair has groups of tall slots and a solid red panel. Only the upper portion is visible.
+S4-4-floors,rear,shared,102 103 105,The full south edge coincides with the taller 11-storey wing in plan. A site section would establish whether there is a void.
+S5,rear,partial,17 103 106,The reverse balcony run faces the garden. Slim uprights divide pale railings above salmon slab edges. The base is hidden.
+S6,rear,missing,17 24 102 103,The short striped end and the inward balcony wall are visible. Neither establishes the long outer wall.
+S7,rear,missing,17 102,The orange fascia and the blue play court locate the entrance. The wall opposite it is screened by the residence.
+S8,rear,missing,17 24 102,The west edge meets the S9 podium. The roof parapet and round tower hide the upper return.
+S9,rear,missing,17 24 102,The camera on the terrace does not look back at the boundary wall. The aerial shows the campus side.
+S10,rear,missing,17 24 102,The street view identifies the entrance opposite the Energy building. The rear faces a narrow space beside CB5.
+S11,rear,partial,17 24,Long horizontal openings are visible above the trees on the south side of CB5. The ground floor is obscured.
+S12,rear,partial,17 102,"From the Energy car park, the recessed bands turn behind the solid end wall of CB4. Trees hide the lowest levels."
+S13,rear,missing,3 15 102,The field-side wall and elevated passage are visible from inside campus. The perimeter elevation is behind the block.
+S15,rear,partial,3 102 105,The roof edge is visible above the trees. A separate Commons view shows the west corner but the rest of the opening pattern is inferred.
+N1,roof,visible,103 106,Both downward views show a red-brown hip with a perpendicular return and an inside valley. Pitch and tile spacing are estimates.
+S7,roof,partial,102 17,A pale border and an inset rectangle are visible behind the orange fascia. The far side of the deck is hidden.
+S10,roof,missing,17 24 102 103,"The curved entrance hood is visible at street level. CB5, the engineering wings and vegetation hide the main roof. Its plain cover is provisional."

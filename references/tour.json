@@ -267,6 +267,7 @@
       "featureId": "N1",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/N1.html",
       "contextCameras": [
+        1,
         102,
         103,
         104,
@@ -280,6 +281,7 @@
       "featureId": "N2",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/N2.html",
       "contextCameras": [
+        2,
         102,
         103,
         104,
@@ -355,6 +357,7 @@
       "featureId": "N8",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/N8.html",
       "contextCameras": [
+        83,
         102,
         103,
         104,
@@ -378,7 +381,9 @@
       "featureId": "N10",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/N10.html",
       "contextCameras": [
-        43
+        43,
+        104,
+        105
       ],
       "scope": "Visible portions only; no four-elevation coverage certification.",
       "dimensions": "not-surveyed"
@@ -387,7 +392,9 @@
       "featureId": "N11",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/N11.html",
       "contextCameras": [
-        16
+        16,
+        104,
+        105
       ],
       "scope": "Visible portions only; no four-elevation coverage certification.",
       "dimensions": "not-surveyed"
@@ -435,7 +442,10 @@
       "featureId": "N15",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/N15.html",
       "contextCameras": [
-        90
+        90,
+        102,
+        104,
+        105
       ],
       "scope": "Visible portions only; no four-elevation coverage certification.",
       "dimensions": "not-surveyed"
@@ -444,7 +454,10 @@
       "featureId": "N16",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/N16.html",
       "contextCameras": [
-        64
+        64,
+        103,
+        104,
+        105
       ],
       "scope": "Visible portions only; no four-elevation coverage certification.",
       "dimensions": "not-surveyed"
@@ -479,7 +492,9 @@
       "featureId": "N19",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/N19.html",
       "contextCameras": [
-        20
+        20,
+        102,
+        105
       ],
       "scope": "Visible portions only; no four-elevation coverage certification.",
       "dimensions": "not-surveyed"
@@ -488,6 +503,7 @@
       "featureId": "N20",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/N20.html",
       "contextCameras": [
+        20,
         102,
         103,
         104,
@@ -501,11 +517,13 @@
       "featureId": "S1",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S1.html",
       "contextCameras": [
+        1,
         102,
         103,
         104,
         105,
-        106
+        106,
+        107
       ],
       "scope": "Visible portions only; no four-elevation coverage certification.",
       "dimensions": "not-surveyed"
@@ -518,7 +536,8 @@
         103,
         104,
         105,
-        106
+        106,
+        115
       ],
       "scope": "Visible portions only; no four-elevation coverage certification.",
       "dimensions": "not-surveyed"
@@ -531,7 +550,9 @@
         103,
         104,
         105,
-        106
+        106,
+        107,
+        115
       ],
       "scope": "Visible portions only; no four-elevation coverage certification.",
       "dimensions": "not-surveyed"
@@ -540,6 +561,8 @@
       "featureId": "S3",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S3.html",
       "contextCameras": [
+        102,
+        103,
         107,
         108,
         109,
@@ -564,7 +587,9 @@
       "featureId": "S4-3-floors",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S4.html",
       "contextCameras": [
+        17,
         18,
+        102,
         104
       ],
       "scope": "Complex/neighboring context only; not every elevation or each S4 block is visible.",
@@ -575,7 +600,10 @@
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S4.html",
       "contextCameras": [
         18,
-        104
+        102,
+        103,
+        104,
+        105
       ],
       "scope": "Complex/neighboring context only; not every elevation or each S4 block is visible.",
       "dimensions": "not-surveyed"
@@ -584,7 +612,11 @@
       "featureId": "S4-8-floors",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S4.html",
       "contextCameras": [
-        18
+        18,
+        66,
+        71,
+        102,
+        103
       ],
       "scope": "Complex/neighboring context only; not every elevation or each S4 block is visible.",
       "dimensions": "not-surveyed"
@@ -593,7 +625,10 @@
       "featureId": "S4-11-floors",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S4.html",
       "contextCameras": [
-        18
+        18,
+        68,
+        102,
+        103
       ],
       "scope": "Complex/neighboring context only; not every elevation or each S4 block is visible.",
       "dimensions": "not-surveyed"
@@ -602,6 +637,7 @@
       "featureId": "S5",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S5.html",
       "contextCameras": [
+        17,
         102,
         103,
         104,
@@ -615,6 +651,7 @@
       "featureId": "S6",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S6.html",
       "contextCameras": [
+        17,
         24,
         102,
         103,
@@ -629,6 +666,7 @@
       "featureId": "S7",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S7.html",
       "contextCameras": [
+        17,
         102,
         103,
         104,
@@ -642,6 +680,8 @@
       "featureId": "S8",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S8.html",
       "contextCameras": [
+        17,
+        24,
         102,
         103,
         104,
@@ -656,7 +696,8 @@
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S9.html",
       "contextCameras": [
         17,
-        24
+        24,
+        102
       ],
       "scope": "Visible portions only; no four-elevation coverage certification.",
       "dimensions": "not-surveyed"
@@ -665,6 +706,8 @@
       "featureId": "S10",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S10.html",
       "contextCameras": [
+        17,
+        24,
         102,
         103,
         104,
@@ -678,6 +721,9 @@
       "featureId": "S11",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S11.html",
       "contextCameras": [
+        3,
+        17,
+        24,
         102,
         103,
         104,
@@ -691,6 +737,7 @@
       "featureId": "S12",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S12.html",
       "contextCameras": [
+        17,
         102,
         103,
         104,
@@ -704,6 +751,8 @@
       "featureId": "S13",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S13.html",
       "contextCameras": [
+        3,
+        15,
         102,
         103,
         104,
@@ -718,6 +767,8 @@
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S14.html",
       "contextCameras": [
         3,
+        15,
+        102,
         105
       ],
       "scope": "Visible portions only; no four-elevation coverage certification.",
@@ -727,6 +778,7 @@
       "featureId": "S15",
       "atlasSource": "https://bgm.kmutt.ac.th/MapNavi/S15.html",
       "contextCameras": [
+        3,
         102,
         103,
         104,

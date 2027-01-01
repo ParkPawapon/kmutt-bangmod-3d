@@ -22,6 +22,7 @@ from exterior_features import greenhouse, library_stairs, tapered_fins
 from finishes import tile
 from geometry import Surface, extrude
 from lx_exterior import PODIUM_FLOORS, draw_solar_arrays, tower_footprint
+from oblique_studies import exposed_storey, studied_roof, wall_study
 from observed_elevations import (
     entrance_screen,
     gallery_range,
@@ -497,6 +498,7 @@ def facade_mesh(
     entry_target,
     exterior_space,
     ground_clearance,
+    shared=None,
     round_wings=(),
     upper_wing=None,
     podium_floors=3,
@@ -661,7 +663,20 @@ def facade_mesh(
                         surfaces["wall"], 0, edge.length, volume_bottom, volume_top
                     )
                     continue
-                if first_floor == 0:
+                contact = (shared or {}).get((end, start), 0)
+                visible_floor = exposed_storey(contact, storey, first_floor, last_floor)
+                if visible_floor > first_floor:
+                    edge.panel(
+                        surfaces["wall"],
+                        0,
+                        edge.length,
+                        volume_bottom,
+                        visible_floor * storey,
+                    )
+                    if visible_floor == last_floor:
+                        continue
+                exposed_bottom = visible_floor * storey
+                if visible_floor == 0:
                     edge.panel(surfaces["base"], 0, edge.length, 0.035, 0.12, 0.027)
                 if edge.length < 2.15:
                     edge.panel(
@@ -682,7 +697,7 @@ def facade_mesh(
                 primary_entry = (
                     first_floor == 0 and ring_index == 0 and (start, end) == entry_wall
                 )
-                if ring_index == 0:
+                if ring_index == 0 and not contact:
                     envelope_edges(
                         id_,
                         SECTIONS[id_],
@@ -749,6 +764,21 @@ def facade_mesh(
                         library_bay = library_stairs(
                             edge, surfaces, door, storey, interior, solid
                         )
+                if (
+                    not primary_entry
+                    and not contact
+                    and wall_study(
+                        id_,
+                        edge,
+                        surfaces,
+                        interior,
+                        exterior_space,
+                        storey,
+                        first_floor,
+                        last_floor,
+                    )
+                ):
+                    continue
                 if mode == "fibo":
                     if (start, end) == fibo_front:
                         edge.panel(surfaces["wall"], 0, edge.length, 0, base_height)
@@ -758,7 +788,7 @@ def facade_mesh(
                 if wall_mode == "plain" and gallery is None:
                     if door is None:
                         edge.panel(
-                            surfaces["wall"], 0, edge.length, volume_bottom, volume_top
+                            surfaces["wall"], 0, edge.length, exposed_bottom, volume_top
                         )
                     else:
                         edge.story(surfaces, "wall", volume_bottom, storey, [door])
@@ -786,7 +816,7 @@ def facade_mesh(
                     draw_lx_terrace(edge, surfaces, ground_clearance)
                 bays = max(1, round(edge.length / profile.bay))
                 bay = edge.length / bays
-                for floor in range(first_floor, last_floor):
+                for floor in range(visible_floor, last_floor):
                     base = floor * storey
                     if gallery is not None and gallery[0] <= floor < gallery[1]:
                         openings = gallery_story(
@@ -1076,6 +1106,8 @@ def facade_mesh(
                     for row in range(int((top - bottom) / 0.28)):
                         y = bottom + row * 0.28
                         solid(surfaces["screen"], louvre, y, y + 0.10)
+        if studied_roof(id_, polygon, volume_top, surfaces, solid):
+            continue
         if (
             polygon.area < 120
             or profile.eave
@@ -1101,6 +1133,13 @@ def facade_mesh(
             coping = polygon.difference(polygon.buffer(-0.47, join_style="mitre"))
             solid(surfaces["lip"], coping, cap, cap + 0.048)
     palette = {
+        "sunblade": ("Pale lab shades", "c9b680"),
+        "salmon": ("Residence bands", "cc866d"),
+        "clay": ("Welcome Center tiled roof", "9e5742"),
+        "ridge": ("Terracotta ridge tiles", "b06951"),
+        "courses": ("Terracotta tile laps", "8b4935"),
+        "valley": ("Roof valley flashing", "63463b"),
+        "inset-deck": ("Recessed pale roof", "c4b69c"),
         "joint": ("Recessed shadow joint", "666460"),
         "nose": ("Honed stair edge", "d8d3c5"),
         "bed": ("Planter masonry", "847d72"),

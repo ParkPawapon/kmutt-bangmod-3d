@@ -5,12 +5,24 @@ from collections import defaultdict
 from shapely.geometry import MultiPoint
 
 from elevation_profiles import SECTIONS
+from oblique_studies import ROOF_VIEWS
+from roof_studies import TOUR
 from verify_aerial_details import check_faces
 from verify_web_model import positions, read
 
 PALE = "Sheet metal roof pale"
 PLINTH = "Illustrative service plinth"
+STUDIES = {
+    "Welcome Center tiled roof": {"N1"},
+    "Terracotta ridge tiles": {"N1"},
+    "Terracotta tile laps": {"N1"},
+    "Roof valley flashing": {"N1"},
+    "Recessed pale roof": {"S7"},
+    "Pale lab shades": {"N3", "N4"},
+    "Residence bands": {"S5", "S6"},
+}
 FINISHES = {
+    *STUDIES,
     "Elevation profile",
     "Crown lattice",
     "Ground cover planting",
@@ -48,10 +60,19 @@ def main():
             and node["extras"].get("viewRecord") != f"data/exterior-views.csv#{code}"
         ):
             raise ValueError(f"{code}: missing exterior register key")
+        if code in ROOF_VIEWS:
+            camera, basis = ROOF_VIEWS[code]
+            if (
+                node["extras"].get("roofSource") != f"{TOUR}#media-index={camera}"
+                or node["extras"].get("roofBasis") != basis
+            ):
+                raise ValueError(f"Check roof evidence for {code}")
         roof = defaultdict(list)
         for primitive in doc["meshes"][node["mesh"]]["primitives"]:
             material = doc["materials"][primitive["material"]]["name"]
             name = material.split(" #")[0]
+            if code in ROOF_VIEWS and name == PLINTH:
+                raise ValueError(f"Unexpected generic equipment on {code}")
             if name not in FINISHES and name != PLINTH:
                 continue
             points = list(positions(doc, binary, node, primitive))
@@ -73,6 +94,11 @@ def main():
             clearances[code] = cap.distance(bank)
             if clearances[code] <= 0.6:
                 raise ValueError(f"{code}: service equipment too close to overrun")
+    for material, expected in STUDIES.items():
+        if finishes[material] != expected:
+            raise ValueError(
+                f"Check {material} on {finishes[material]} (expected {expected})"
+            )
     if profiles != SECTIONS.keys() or clearances.keys() != OVERRUNS:
         raise ValueError("Incomplete exterior or roof coverage")
     if (
