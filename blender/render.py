@@ -539,8 +539,8 @@ def main():
         closeup(
             scene,
             "S10 isolated Green Society entrance",
-            Vector((-19, -194, 2.1)),
-            (4, 19, 2.7),
+            Vector((-19, -221, 2.1)),
+            (-4, -19, 2.7),
             24,
         ),
     ]

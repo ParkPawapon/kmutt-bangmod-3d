@@ -33,6 +33,8 @@ def roof_finish(id_):
     if id_ in GREEN_MEMBRANES:
         return "86ac78"
     return {
+        "N1": "869782",
+        "S7": "e4dfce",
         "N10": "94a8ac",
         "N15": "77ac72",
         "N17": "859eab",

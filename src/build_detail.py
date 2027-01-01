@@ -15,6 +15,7 @@ from geometry import load_footprints, local_projection
 from glb import Glb
 from lx_exterior import PODIUM_FLOORS, SOLAR_STUDY
 from massing import height_break
+from oblique_studies import ROOF_VIEWS, party_heights
 from observed_elevations import DETAILS
 from roof_studies import GREEN_MEMBRANES, TOUR
 from service_roofs import SLOPED_ROOFS
@@ -107,6 +108,7 @@ def build_detail(*, compact_positions=False, overview=False):
     if not SIGNS.keys() <= model_ids:
         raise ValueError("Sign references an unknown building")
     atlas_letters = None if overview else sign_atlas(glb)
+    shared = party_heights(features)
     buildings, landscape = [], []
     for id_, props, footprint in features:
         if props["kind"] != "building":
@@ -149,6 +151,7 @@ def build_detail(*, compact_positions=False, overview=False):
                         footprint,
                         frontage.get(id_),
                         entry_target=entry_targets.get(id_),
+                        shared=shared,
                         exterior_space=exterior_space,
                         ground_clearance=ground_clearance,
                         round_wings=s9_wings if id_ == "S9" else (),
@@ -235,6 +238,9 @@ def build_detail(*, compact_positions=False, overview=False):
             extras["entryBasis"] = (
                 "Observed facade type with approximate dimensions and position."
             )
+        if id_ in ROOF_VIEWS:
+            camera, note = ROOF_VIEWS[id_]
+            extras.update(roofSource=f"{TOUR}#media-index={camera}", roofBasis=note)
         if id_ in SLOPED_ROOFS:
             extras["roofBasis"] = (
                 f"Atlas photo shows a {SLOPED_ROOFS[id_][0]} roof. Pitch and overhang are estimated."

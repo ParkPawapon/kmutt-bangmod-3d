@@ -40,6 +40,8 @@ h2 b{color:#9f411b;margin-right:.6em}
 figure a{display:block;aspect-ratio:960/750;background-color:#edece8;background-size:600% 700%}
 figcaption{text-align:center;margin-top:5px}
 dl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;border-block:1px solid #dde3e0;padding:15px 0}
+dl+p,p+p{margin-top:14px}
+article p .meta{display:block;margin:4px 0 0}
 dt{margin-bottom:6px}
 dd a{display:block;width:fit-content;padding:3px 0;overflow-wrap:anywhere}
 .partial{color:#86521b}
@@ -80,6 +82,8 @@ def link(url, text, caption, partial=False):
 
 
 def source_cell(value, sources):
+    if value == "shared":
+        return "Shared wall in plan"
     if value == "missing":
         return "No clear view"
     links = []
@@ -130,6 +134,37 @@ def camera_plan(rows):
 <tbody>{"".join(entries)}</tbody></table></details>"""
 
 
+def audit_notes(register, sources):
+    notes = {}
+    with (ROOT / "data/view-audit.csv").open(encoding="utf8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            code, aspect = row["featureId"], row["aspect"]
+            if aspect not in {"rear", "roof"} or (code, aspect) in notes:
+                raise ValueError(f"Invalid view review: {code} {aspect}")
+            value = register[code][aspect]
+            status = (
+                value
+                if value in {"missing", "shared"}
+                else (
+                    "partial"
+                    if all(v.startswith("~") for v in value.split())
+                    else "visible"
+                )
+            )
+            cameras = row["cameras"].split()
+            if not cameras or not row["note"] or status != row["status"]:
+                raise ValueError(f"Check view status: {code} {aspect}")
+            names = []
+            for number in cameras:
+                url, label, caption = sources[f"V{number}"]
+                names.append(link(url, label, caption))
+            notes[code, aspect] = (
+                f"<p><strong>{aspect.capitalize()}</strong> &nbsp; {escape(row['note'])} "
+                f'<span class="meta">Views checked · {" · ".join(names)}</span></p>'
+            )
+    return notes
+
+
 def generate():
     with (ROOT / "data/field-views.csv").open(encoding="utf8", newline="") as stream:
         shots = list(csv.DictReader(stream))
@@ -145,6 +180,7 @@ def generate():
         f"V{c['cameraIndex']}": (c["source"], f"Tour {c['cameraIndex']}", c["label"])
         for c in tour["cameras"]
     }
+    notes = audit_notes(register, sources)
     used = {
         v.removeprefix("~")
         for row in register.values()
@@ -199,6 +235,7 @@ def generate():
 <p>{escape(row["detail"])}</p>
 {plates(cells[code], code)}
 <dl>{cells_html}</dl>
+{"".join(notes.get((code, aspect), "") for aspect in ("rear", "roof"))}
 {camera_plan([r for r in shots if r["featureId"] == code])}
 <footer><p><strong>Next photograph</strong> &nbsp; {escape(row["needsPhoto"])}</p><a href="#index">Index</a></footer>
 </article>""")
@@ -219,8 +256,9 @@ def generate():
 <h1>Exterior field guide</h1>
 <p>Pick a building. The five views are renders from the model. Open the links beneath them for original campus photographs and panoramas. The front is the directory or public approach, which can face any direction.</p>
 <nav aria-label="Buildings">{"".join(nav)}</nav>
-<p>Partial views show only a fragment, a group of buildings or their setting. Hidden faces are estimates. The pictures span different years. See the <a href="../data/photo-sources.csv">photo credits</a> for all {len(photos)} linked photographs and <a href="../NOTICE.txt">map credits</a> for the underlying data.</p>
+<p>Partial views show only a fragment, a group of buildings or their setting. Hidden faces are estimates. The pictures span different years. See the <a href="../data/photo-sources.csv">photo credits</a> for all {len(photos)} photographs and panorama details and <a href="../NOTICE.txt">map credits</a> for the underlying data.</p>
 <p><a href="../data/field-views.csv">Field plan for all 39 models</a> · Potential ground viewpoints are listed separately from photographs below.</p>
+<p><a href="../data/view-audit.csv">Rear and roof review</a> · A camera listed under “Views checked” may show an obstruction. Only the links in the five columns count as photo evidence.</p>
 <details><summary>Which views are missing?</summary>
 <p>These building parts have no clear reference in the indicated direction. Partial views are listed separately on each building.</p>
 {"".join(gaps)}</details></div></header>

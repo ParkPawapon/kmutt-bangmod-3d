@@ -48,6 +48,10 @@ In the detailed and web GLBs, split `node.extras.viewRecord` at `#`. The suffix 
 - A leading `~` indicates a partial, distant or group view. Grounds include nearby paths, vegetation and approaches. A link documents only what is visible.
 - `missing` means there is no usable view in this set. Use `needsPhoto` when planning fieldwork. A modeled rear wall can repeat the front profile without any photograph of that wall.
 
+- `shared` means the mapped elevation abuts another volume. It counts separately from photographs.
+- [view-audit.csv](view-audit.csv) records the 30 previously unverified rear elevations and three roof checks. The camera list includes unsuccessful sightlines. Use the five aspect columns in [exterior-views.csv](exterior-views.csv) for positive evidence.
+- Some image links point to individual tiles in KMUTT's panoramic viewer. The `page` column opens the parent panorama. Tile links make it possible to check a detail without guessing which way to turn.
+
 ## Planning a comparison photo
 
 The [field guide](../references/field-guide.html) lists **113 candidate views across 32 building objects**. The CSV keeps all 312 sectors. A row marked `field check` has no suitable point from this search, so its coordinates are empty. These records never count as photo evidence.

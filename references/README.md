@@ -6,7 +6,7 @@ The photographs in this folder come from Wikimedia Commons. Check the date befor
 
 ## University photographs
 
-The [field guide](field-guide.html) places model views next to links to the campus directory, panoramas and 44 additional photographs. The [university photo register](../data/photo-sources.csv) credits the publishing unit and links to each source page and image. These photographs remain on the publishers’ sites. A checksum identifies the copy examined when a site replaces an image at the same URL.
+The [field guide](field-guide.html) places model views next to links to the campus directory, panoramas and 64 linked images, including 19 details from the university tour. The [university photo register](../data/photo-sources.csv) credits the publishing unit and links to each source page and image. These photographs remain on the publishers’ sites. A checksum identifies the copy examined when a site replaces an image at the same URL.
 
 ## Photo credits
 

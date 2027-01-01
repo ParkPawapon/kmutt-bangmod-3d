@@ -2,7 +2,18 @@
 
 I compared the campus plan with published photographs and panoramas. A visible window pattern can help reconstruct a facade, but a single photograph rarely tells us how deep the windows are. Where trees or neighboring walls hide a section, the model repeats details from the visible side.
 
-[Photo credits](README.md) · [Camera index](tour.json)
+[Photo credits](README.md) · [Camera index](tour.json) · [Rear and roof review](../data/view-audit.csv)
+
+## Reading the latest rear and roof study
+
+- **N1.** Looking down from [the garden](https://www.kmutt.ac.th/virtual/bangmod/#media-index=103) and [the main entrance](https://www.kmutt.ac.th/virtual/bangmod/#media-index=106), the red roof turns beside the pond. Both views support the hip and valley. The height, tile spacing and ridge section are estimates. [KMUTT Sustainability](https://sustainable.kmutt.ac.th/green-infrastructure/kmutt-bangmod/) shows the short end beyond the trees.
+- **S7.** In [the view past CB5](https://www.kmutt.ac.th/virtual/bangmod/#media-index=102), the small light roof with an orange rim sits between the blue play area and the salmon bands on S6. The inset follows the visible edge. The far half is extrapolated.
+- **S10.** [Camera 17](https://www.kmutt.ac.th/virtual/bangmod/#media-index=17) places the entrance on the side facing the Energy car park. The [directory view](https://bgm.kmutt.ac.th/MapNavi/S10.html) establishes the curved hood. The main deck remains a plain assumption, with the generic mechanical bank removed.
+- **S15.** The [view along the running track](photos/KMUTT%20View%20%28Commons%20preview%29.jpg) shows the corner glazing and cladding beside the S15 sign. The panorama from the field shows the roof edge. Window spacing behind the trees remains an estimate.
+- **Wall returns.** The north shades at N3 and N4, laboratory galleries at N5 and N6, track-side wall at N15, engineering slots, residence bands and classroom openings follow identifiable sections. The opposite window layouts, depths and bay counts are approximate. In particular the east bays at S1 repeat the rhythm of the visible side.
+- **Shared walls.** The model omits openings on coincident wall segments below the adjoining volume. At S8 the shared height stops at the S9 podium. At S4 the south side of the four-storey wing meets the eleven-storey section along its full mapped length. A site plan or section could change this interpretation.
+
+The [field guide](field-guide.html) links to the specific frames. No university panorama tiles are bundled. The photographs span different dates and may predate recent work.
 
 ## Where to check the new geometry
 

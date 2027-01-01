@@ -54,9 +54,9 @@ ENTRIES = {
     "S4-3-floors": Entry("S5", 6.8, 0.75, 0.80, 0.40),
     "S4-4-floors": Entry("learning-garden", 8.0, 0.75, 0.80, 0.40),
     "S5": Entry("S6", 5.3, 1.20, 0.70, 0.30, True),
-    "S7": Entry("S5", 6.8, 2.00, 0.60, 0.45, True, "accent"),
+    "S7": Entry("S11", 6.8, 2.00, 0.60, 0.45, True, "accent"),
     "S9": Entry("S5", 7.1, 0.9, 1.05, 0.30),
-    "S10": Entry("learning-garden", 6.7, 0.35, 0.72, finish="frame"),
+    "S10": Entry("S8", 6.7, 0.35, 0.72, finish="frame"),
     "S14": Entry(
         "sports-field",
         16.0,
